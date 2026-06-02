@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>EA Youth Union</title>
+    
+    <style>
+        /* ሙሉ ለሙሉ ጥቁር እና ጸጥ ያለ (Silent) ገጽ፣ አፑ የራሱን Offline UI እስኪያመጣ ምንም ምልክት አያሳይም */
+        body {
+            background-color: #000000;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* በሆነ አጋጣሚ ተጠቃሚው ወደ ዋናው አፕ መመለስ አቅቶት ከ 3 ሰከንድ በላይ እዚህ ገጽ ላይ 
+           ከቆየ (Stuck ካደረገ) ብቻ ብልጭ የሚል ደብዛዛ ሎደር (Loader) 
+        */
+        .fallback-spinner {
+            opacity: 0;
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            /* ከ 3 ሰከንድ በኋላ (3s delay) ብቻ እንዲታይ የተደረገ */
+            animation: spin 1s linear infinite, fadeIn 1s forwards 3s;
+        }
+
+        @keyframes spin { 
+            to { transform: rotate(360deg); } 
+        }
+        @keyframes fadeIn { 
+            to { opacity: 1; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fallback-spinner"></div>
+
+    <script>
+        /**
+         * ኢንተርኔት ሲቋረጥ ይህ ገጽ ከተጠራ፣ ያለምንም ማሳወቂያ እና Error 
+         * ወደ ዋናው (Offline Cached የተደረገው) አፕሊኬሽን ይመልሰዋል።
+         * ዋናው አፕሊኬሽንም በ offline.js አማካኝነት የራሱን UI ያከብራል።
+         */
+        window.addEventListener('load', () => {
+            const currentPath = window.location.pathname;
+            
+            // ተጠቃሚው ዋናው ገጽ ላይ ካልሆነ ወደ ዋናው ገጽ (Root) ጸጥ ባለ ሁኔታ (Silently) መመለስ
+            if (currentPath !== '/' && currentPath !== '/index.html') {
+                window.location.replace('/');
+            }
+        });
+    </script>
+</body>
+</html>

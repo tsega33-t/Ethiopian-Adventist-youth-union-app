@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EA Youth Union - Live Stream & Fellowship</title>
+    
+    <meta name="theme-color" content="#ffd700" id="theme-meta">
+    <link rel="stylesheet" href="font.css">
+    <link rel="stylesheet" href="nav.css"> 
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&family=Noto+Sans+Ethiopic:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. CORE DESIGN SYSTEM & FONT RESTRAINTS
+           ========================================= */
+        :root {
+            --primary: #ffd700;           
+            --primary-grad: linear-gradient(135deg, #ffdf00, #d4af37);
+            --primary-dark: #b8860b;
+            --primary-glow: rgba(255, 215, 0, 0.3);
+            --danger: #ff4757;            
+            --bg: #f4f6f8;
+            --surface: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #636e72;
+            --border: rgba(0,0,0,0.05);
+            
+            --shadow-3d: 0 15px 35px -5px rgba(0,0,0,0.06), 0 10px 15px -5px rgba(0,0,0,0.03);
+            --shadow-light-3d: 6px 6px 14px rgba(0,0,0,0.04), -6px -6px 14px rgba(255,255,255,0.9);
+            --shadow-inset: inset 4px 4px 8px rgba(0,0,0,0.05), inset -4px -4px 8px rgba(255,255,255,0.9);
+            --btn-3d: 0 5px 0 var(--primary-dark), 0 10px 20px rgba(0,0,0,0.1);
+            
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        body.dark-mode {
+            --bg: #0a0a0c;
+            --surface: #161618;
+            --text-main: #e0e0e0;
+            --text-sub: #888888;
+            --border: rgba(255,255,255,0.08);
+            --shadow-3d: 0 15px 35px -5px rgba(0,0,0,0.6), 0 10px 15px -5px rgba(0,0,0,0.4);
+            --shadow-light-3d: 8px 8px 18px rgba(0,0,0,0.5), -8px -8px 18px rgba(255,255,255,0.02);
+            --shadow-inset: inset 4px 4px 8px rgba(0,0,0,0.4), inset -4px -4px 8px rgba(255,255,255,0.02);
+            --primary-glow: rgba(255, 215, 0, 0.15);
+        }
+
+        body.sabbath-mode {
+            --primary: #00f3ff; 
+            --primary-grad: linear-gradient(135deg, #81ecec, #00f3ff);
+            --primary-dark: #008eb3;
+            --primary-glow: rgba(0, 243, 255, 0.3);
+        }
+
+        /* HARD SYSTEM FONT SCALE IMMUNITY & NATIVE APP RESTRAINTS */
+        * { 
+            box-sizing: border-box; 
+            outline: none; 
+            -webkit-tap-highlight-color: transparent; 
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            /* የስልክ ሲስተም ፎንት መጠን ዲዛይኑን እንዳያበላሸው ይከላከላል */
+            -webkit-text-size-adjust: 100% !important;
+            text-size-adjust: 100% !important;
+        }
+        
+        input, textarea, select {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+        
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Poppins', 'Noto Sans Ethiopic', sans-serif;
+            background-color: var(--bg); color: var(--text-main);
+            padding-bottom: calc(105px + var(--safe-bottom)) !important;
+            overflow-x: hidden;
+            overscroll-behavior-y: none;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        header {
+            padding: calc(20px + var(--safe-top)) 20px 15px;
+            display: flex; justify-content: center; align-items: center;
+            background: var(--surface); position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .header-title { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+        .live-badge { background: var(--danger); color: white; padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 900; animation: pulse 1.5s infinite; box-shadow: 0 0 12px var(--danger); }
+        
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+
+        /* =========================================
+           SABBATH BANNER SYSTEM 
+           ========================================= */
+        .sabbath-banner-view {
+            display: none;
+            background: linear-gradient(135deg, #008eb3, #00f3ff);
+            color: #000;
+            padding: 10px 16px;
+            text-align: center;
+            font-family: 'Noto Sans Ethiopic', sans-serif;
+            font-weight: 900;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0, 243, 255, 0.2);
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            z-index: 95;
+            animation: slideDownIn 0.5s ease-out;
+        }
+        body.sabbath-mode .sabbath-banner-view {
+            display: flex;
+        }
+        @keyframes slideDownIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ======== 2. PLAYER SECTION ======== */
+        .player-wrapper {
+            position: relative; width: calc(100% - 32px); margin: 16px; background: #000; z-index: 50;
+            border-radius: var(--radius-lg); overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: var(--shadow-3d); border: 1px solid var(--border);
+        }
+        
+        .player-wrapper.expanded {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; margin: 0; border-radius: 0;
+            z-index: 200000; display: flex; flex-direction: column; justify-content: center; background: #000;
+        }
+
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; width: 100%; background: #000; transition: transform 0.4s ease; }
+        .player-wrapper.expanded .video-container { padding-bottom: 0; height: 100%; max-height: 100vh; }
+        
+        /* የተጨመረ: ቪዲዮውን ለማዞር (Rotate Feature) */
+        .player-wrapper.expanded.rotated .video-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100vh !important;
+            height: 100vw !important;
+            transform: translate(-50%, -50%) rotate(90deg);
+        }
+        
+        .video-container iframe, .video-container video, .video-container img { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; 
+            object-fit: contain; 
+        }
+
+        .player-controls {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px; background: var(--surface); border-top: 1px solid var(--border);
+            z-index: 200002;
+        }
+        
+        .player-wrapper.expanded.rotated .player-controls {
+            position: absolute; bottom: 0; left: 0; right: 0;
+        }
+
+        .control-btn {
+            background: var(--bg); color: var(--text-main); border: 1px solid var(--border);
+            width: 40px; height: 40px; border-radius: 12px; font-size: 14px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; box-shadow: var(--shadow-light-3d);
+        }
+        .control-btn:active { box-shadow: var(--shadow-inset); transform: scale(0.95); }
+        .control-btn.record-active { background: var(--danger); color: #fff; animation: pulse 1s infinite; border-color: transparent; }
+
+        /* ======== SOCIAL LINKS BUTTONS ======== */
+        .social-links-area {
+            display: flex; gap: 12px; margin: 0 16px 16px;
+        }
+        .social-btn {
+            flex: 1; padding: 12px; border-radius: var(--radius-md); font-weight: 800; font-size: 13px;
+            text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; 
+            gap: 8px; color: #fff; transition: 0.3s; box-shadow: var(--shadow-3d);
+        }
+        .social-btn:active { transform: scale(0.96); }
+        .tg-link-btn { background: linear-gradient(135deg, #0088cc, #00aaff); }
+        .yt-link-btn { background: linear-gradient(135deg, #ff0000, #cc0000); }
+
+        /* ======== 3. NEUMORPHIC TABS ======== */
+        .tabs { display: flex; background: var(--surface); margin: 0 16px; padding: 6px; border-radius: 16px; box-shadow: var(--shadow-inset); border: 1px solid var(--border); }
+        .tab { flex: 1; text-align: center; padding: 12px 10px; font-weight: 800; color: var(--text-sub); cursor: pointer; border-radius: 12px; font-size: 13px; transition: all 0.3s ease; }
+        .tab.active { background: var(--surface); color: var(--text-main); box-shadow: var(--shadow-light-3d); }
+
+        .tab-content { display: none; padding: 16px; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ======== 4. ADVANCED CHAT INTERFACE & ACTIONS ======== */
+        .chat-container { display: flex; flex-direction: column; height: calc(100vh - 500px); min-height: 350px; background: var(--surface); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-light-3d); border: 1px solid var(--border); }
+        .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 10px; scroll-behavior: smooth; }
+        
+        .message { background: var(--bg); padding: 12px 16px; border-radius: 20px 20px 20px 4px; max-width: 80%; align-self: flex-start; box-shadow: 2px 4px 10px rgba(0,0,0,0.02); border: 1px solid var(--border); }
+        .message.mine { align-self: flex-end; background: var(--primary-grad); color: #000; border-radius: 20px 20px 4px 20px; border: none; box-shadow: 0 4px 15px var(--primary-glow); }
+        
+        .msg-header { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
+        .msg-name { color: var(--primary-dark); }
+        .message.mine .msg-name { color: rgba(0,0,0,0.6); }
+        .msg-role { background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; font-size: 9px; text-transform: uppercase; }
+        .message.mine .msg-role { background: rgba(255,255,255,0.3); }
+        .msg-text { font-size: 13.5px; line-height: 1.5; font-weight: 600; word-break: break-word; }
+
+        .msg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+        .msg-btn { background: rgba(255,255,255,0.2); border: none; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; color: #000; font-weight: bold; transition: 0.2s; display: flex; align-items: center; gap: 4px; }
+        .msg-btn:active { transform: scale(0.9); }
+        .msg-btn.delete { color: #d63031; background: rgba(255, 71, 87, 0.15); }
+        .msg-btn.delete:active { background: rgba(255, 71, 87, 0.3); }
+
+        .chat-input-area { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .chat-input { flex: 1; background: var(--bg); border: 1px solid var(--border); padding: 0 16px; height: 48px; border-radius: 24px; color: var(--text-main); font-family: inherit; font-weight: 600; box-shadow: var(--shadow-inset); transition: 0.3s; }
+        .chat-input:focus { background: var(--surface); border-color: var(--primary); }
+        .chat-send { background: var(--primary-grad); color: #000; border: none; width: 48px; height: 48px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px var(--primary-glow); transition: 0.2s; }
+        .chat-send:active { transform: scale(0.9); box-shadow: none; }
+
+        /* ======== 5. VOD & SCHEDULE CARDS ======== */
+        .vod-card, .schedule-card {
+            background: var(--surface); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;
+            border: 1px solid var(--border); display: flex; gap: 16px; align-items: center;
+            box-shadow: var(--shadow-light-3d); cursor: pointer; transition: 0.3s;
+        }
+        .vod-card:active, .schedule-card:active { transform: scale(0.98); box-shadow: var(--shadow-inset); }
+        .vod-thumb { width: 52px; height: 52px; border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--primary-dark); box-shadow: var(--shadow-inset); }
+        .vod-info h4 { margin: 0 0 4px; font-size: 14px; font-weight: 800; }
+        .vod-info p { margin: 0; font-size: 11px; color: var(--text-sub); font-weight: 600; }
+
+        /* ======== 6. FLOATING ACTION BUTTON (FAB) ======== */
+        .floating-books-btn {
+            position: fixed; bottom: calc(95px + var(--safe-bottom)); right: 20px;
+            background: var(--primary-grad); color: #000; width: 60px; height: 60px; border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 10px 25px var(--primary-glow), var(--shadow-light-3d); z-index: 1000;
+            cursor: grab; border: 2px solid var(--surface); transition: transform 0.2s;
+            touch-action: none;
+        }
+        .floating-books-btn:active { transform: scale(0.95); cursor: grabbing; }
+        .floating-books-btn i { font-size: 20px; pointer-events: none; }
+        .floating-books-btn span { font-size: 8px; font-weight: 900; text-transform: uppercase; margin-top: 2px; pointer-events: none; }
+
+        .books-overlay-modal {
+            position: fixed; inset: 0; background: var(--bg); z-index: 300000;
+            display: none; flex-direction: column; transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .books-overlay-modal.active { display: flex; transform: translateY(0); }
+        
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 16px; padding: 20px; overflow-y: auto; flex: 1; }
+        .book-card { background: var(--surface); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-light-3d); text-decoration: none; color: var(--text-main); display: flex; flex-direction: column; transition: 0.3s; }
+        .book-card:active { transform: scale(0.96); box-shadow: var(--shadow-inset); }
+        .book-cover { width: 100%; height: 170px; background-color: var(--bg); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: var(--text-sub); font-size: 32px; box-shadow: inset 0 -10px 20px rgba(0,0,0,0.02); }
+        .book-info { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .book-title { font-size: 13px; font-weight: 800; margin: 0 0 4px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-main); }
+        .book-author { font-size: 11px; color: var(--text-sub); margin: 0; font-weight: 600; }
+        .book-btn { margin-top: 10px; background: var(--primary-grad); color: #000; border: none; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 900; text-align: center; box-shadow: 0 4px 10px var(--primary-glow); }
+
+        /* ======== 7. NEUMORPHIC ADMIN PANEL ======== */
+        .admin-panel { display: none; background: var(--surface); border: 2px solid var(--danger); border-radius: var(--radius-lg); padding: 20px; margin: 16px; box-shadow: var(--shadow-3d); }
+        .admin-panel h3 { color: var(--danger); margin: 0 0 16px; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 8px;}
+        .admin-section { background: var(--bg); padding: 16px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-inset); }
+        .admin-section h4 { margin: 0 0 12px; font-size: 13px; color: var(--text-main); font-weight: 800; }
+        .admin-input { width: 100%; padding: 12px 16px; margin-bottom: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-family: inherit; font-weight: 600; }
+        .admin-btn { width: 100%; padding: 14px; background: var(--danger); color: white; border: none; border-radius: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3); transition: 0.2s; }
+        .admin-btn:active { transform: scale(0.98); }
+        .admin-btn.blue { background: linear-gradient(135deg, #00f3ff, #008eb3); color: #000; box-shadow: 0 4px 15px rgba(0, 243, 255, 0.3); }
+        
+        #sys-toast { position: fixed; top: calc(20px + var(--safe-top)); left: 50%; transform: translateX(-50%) scale(0.9); background: rgba(0,0,0,0.85); color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000000; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 8px; }
+        #sys-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+        /* ======== 8. REAL NATIVE TOUR WITH HIGHLIGHT PROTECTION ======== */
+        .tour-backdrop-shield {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 199999;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .tour-backdrop-shield.active { opacity: 1; pointer-events: auto; }
+
+        .app-tour-focus {
+            position: relative !important; 
+            z-index: 200001 !important;
+            animation: appNativePulse 1.5s infinite;
+            /* የተስተካከለ: background እና pointer-events መደራረብን ለመከላከል ጠፍቷል */
+        }
+        @keyframes appNativePulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.8), var(--shadow-3d); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 215, 0, 0), var(--shadow-3d); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0), var(--shadow-3d); }
+        }
+        body.sabbath-mode .app-tour-focus { animation: appNativePulseSab 1.5s infinite; }
+        @keyframes appNativePulseSab {
+            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.8), var(--shadow-3d); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 243, 255, 0), var(--shadow-3d); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0), var(--shadow-3d); }
+        }
+
+        /* የቱር መመሪያ ካርድ */
+        .tour-popup-card {
+            position: fixed; left: 16px; right: 16px; bottom: calc(115px + var(--safe-bottom));
+            background: var(--surface); border-radius: var(--radius-md); padding: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); border: 2px solid var(--primary);
+            z-index: 200005; display: none; animation: popUpIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .tour-popup-card h5 { margin: 0 0 6px; font-size: 15px; font-weight: 900; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+        .tour-popup-card p { margin: 0 0 12px; font-size: 13px; color: var(--text-main); font-weight: 600; line-height: 1.4; }
+        .tour-popup-btn { background: var(--primary-grad); color: #000; border: none; width: 100%; padding: 10px; border-radius: 10px; font-weight: 900; font-size: 12px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <div class="tour-backdrop-shield" id="tour-shield"></div>
+    <div class="tour-popup-card" id="tour-popup">
+        <h5 id="tour-popup-title"><i class="fas fa-star"></i> አዲስ መመሪያ</h5>
+        <p id="tour-popup-msg">የመተግበሪያው ማብራሪያ እዚህ ይታያል</p>
+        <button class="tour-popup-btn" id="tour-next-btn">ቀጥል</button>
+    </div>
+
+    <div id="sys-toast"><i class="fas fa-bell" style="color:var(--primary)"></i> <span id="toast-msg">መልዕክት</span></div>
+
+    <header>
+        <div class="header-title">
+            <i class="fas fa-broadcast-tower" style="color: var(--primary);"></i> EA Fellowship
+            <span class="live-badge" id="live-indicator" style="display:none;">LIVE</span>
+        </div>
+    </header>
+
+    <div id="sabbath-banner" class="sabbath-banner-view">
+        <i class="fas fa-dove"></i> <span>የሰንበት እረፍት 🕊️ መልካም ሰንበት!</span>
+    </div>
+
+    <div class="admin-panel" id="admin-panel">
+        <h3><i class="fas fa-user-shield"></i> Admin Dashboard</h3>
+        
+        <div class="admin-section">
+            <h4><i class="fas fa-video"></i> ስርጭት መቆጣጠሪያ</h4>
+            <select id="stream-type" class="admin-input">
+                <option value="youtube">YouTube (Auto Embeds)</option>
+                <option value="telegram">Telegram (Auto Embeds)</option>
+            </select>
+            <input type="text" id="stream-url" class="admin-input" placeholder="YouTube/Telegram ሊንክ ያስገቡ">
+            <input type="text" id="stream-title" class="admin-input" placeholder="የፕሮግራሙ ርዕስ">
+            <button class="admin-btn" onclick="updateLiveStream()">ስርጭቱን ጀምር / ቀይር</button>
+            <hr style="border-color: var(--border); margin: 16px 0; border-style: solid;">
+            <button class="admin-btn" style="background: var(--text-sub); box-shadow: none;" onclick="saveToVOD()">ወደ ሪከርድ መዝገብ አስገባ (End & Save)</button>
+        </div>
+
+        <div class="admin-section">
+            <h4><i class="fas fa-link"></i> ማህበራዊ ሚዲያ ሊንኮች</h4>
+            <input type="text" id="admin-tg-link" class="admin-input" placeholder="የቴሌግራም ቻናል/ግሩፕ ሊንክ">
+            <input type="text" id="admin-yt-link" class="admin-input" placeholder="የዩቲዩብ ቻናል ሊንክ">
+            <button class="admin-btn blue" onclick="updateSocialLinks()">ሊንኮችን አዘምን</button>
+        </div>
+
+        <div class="admin-section">
+            <h4><i class="fas fa-book"></i> መጽሐፍ ማስገቢያ</h4>
+            <input type="text" id="book-title" class="admin-input" placeholder="የመጽሐፉ ርዕስ">
+            <input type="text" id="book-author" class="admin-input" placeholder="የጸሐፊው ስም">
+            <input type="text" id="book-cover" class="admin-input" placeholder="የሽፋን ምስል ሊንክ (Cover Image URL)">
+            <input type="text" id="book-link" class="admin-input" placeholder="የመጽሐፉ ማውረጃ ሊንክ (PDF/Drive Link)">
+            <button class="admin-btn blue" onclick="addNewBook()">መጽሐፉን ለህዝብ ልቀቅ</button>
+        </div>
+    </div>
+
+    <div class="player-wrapper" id="player-wrapper">
+        <div class="video-container" id="video-container">
+            <iframe id="live-frame" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+            <div id="offline-msg" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #111; color: #fff; font-weight: bold;">
+                <div style="text-align: center; font-family: 'Noto Sans Ethiopic';">
+                    <i class="fas fa-tv" style="font-size: 36px; margin-bottom: 12px; color: var(--text-sub);"></i><br>
+                    <span style="color: var(--text-sub); font-size: 13px;">ስርጭት ሲጀመር እዚህ ይታያል</span>
+                </div>
+            </div>
+        </div>
+        <div class="player-controls">
+            <h4 id="current-title" style="margin:0; font-size:14px; font-weight:900; max-width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">EA Live Stream</h4>
+            <div style="display: flex; gap: 8px;">
+                <button class="control-btn" id="record-btn" onclick="toggleRecord()"><i class="fas fa-record-vinyl"></i></button>
+                <button class="control-btn" id="rotate-btn" onclick="rotateVideo()"><i class="fas fa-sync-alt"></i></button>
+                <button class="control-btn" onclick="toggleExpand()"><i class="fas fa-expand"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="social-links-area" id="social-links-container" style="display: none;">
+        </div>
+
+    <div class="tabs" id="tabs-navigation">
+        <div class="tab active" onclick="switchTab('chat')" id="tab-btn-chat">ውይይት</div>
+        <div class="tab" onclick="switchTab('vod')">ያለፉ (VOD)</div>
+        <div class="tab" onclick="switchTab('schedule')">መርሐግብር</div>
+    </div>
+
+    <div class="tab-content active" id="tab-chat">
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-msg-in" class="chat-input" data-keyboard="amharic" placeholder="ሀሳብዎን ይፃፉ...">
+                <button class="chat-send" onclick="sendComment()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-content" id="tab-vod">
+        <div id="vod-list"></div>
+    </div>
+
+    <div class="tab-content" id="tab-schedule">
+        <div id="schedule-list">
+            <div class="schedule-card">
+                <div class="vod-thumb" style="background: rgba(0, 243, 255, 0.05);"><i class="fas fa-calendar-alt" style="color:#00f3ff"></i></div>
+                <div class="vod-info">
+                    <h4>የሰንበት ፕሮግራም</h4>
+                    <p>ቅዳሜ ከጠዋቱ 3፡00 ጀምሮ</p>
+                </div>
+            </div>
+            <div class="schedule-card">
+                <div class="vod-thumb" style="background: rgba(255, 215, 0, 0.05);"><i class="fas fa-calendar-alt" style="color:var(--primary)"></i></div>
+                <div class="vod-info">
+                    <h4>የወጣቶች ህብረት</h4>
+                    <p>እሁድ ከሰዓት 8፡00 ጀምሮ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-books-btn" id="books-fab">
+        <i class="fas fa-book-open"></i>
+        <span>መጻሕፍት</span>
+    </div>
+
+    <div class="books-overlay-modal" id="books-overlay-modal">
+        <div class="lyrics-header" style="padding: calc(20px + var(--safe-top)) 20px 15px; background: var(--surface); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); box-shadow: var(--shadow-3d);">
+            <div class="back-btn" onclick="toggleBooksOverlay(false)" style="font-size:24px; cursor:pointer;"><i class="fas fa-times"></i></div>
+            <div style="text-align: center;">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 900; color: var(--primary-dark);">የመንፈስ ቃላት መጻሕፍት</h2>
+                <p style="margin: 2px 0 0; font-size: 11px; color: var(--text-sub); font-weight: 700; text-transform: uppercase;">SDA Digital Library</p>
+            </div>
+            <div style="width: 40px;"></div>
+        </div>
+        <div class="books-grid" id="books-list"></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="nav.js"></script>
+    <script src="ea-keyboard.js"></script>
+
+    <script>
+        // 1. Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBERVjtc0sX_douQdDRL8amgLkbf9Rnvqs",
+            authDomain: "ea-youth-union-d22b1.firebaseapp.com",
+            databaseURL: "https://ea-youth-union-d22b1-default-rtdb.firebaseio.com",
+            projectId: "ea-youth-union-d22b1",
+            storageBucket: "ea-youth-union-d22b1.firebasestorage.app",
+            messagingSenderId: "712139060952",
+            appId: "1:712139060952:web:56553176494e3f4e8689ad"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // 2. Offline-First User Session
+        const userSession = JSON.parse(localStorage.getItem('ea_user_session')) || { name: "Guest User", phone: "000", role: "user" };
+        const uid = userSession.id || userSession.phone.replace('+251', '');
+        const userName = userSession.name; 
+        const userRole = userSession.role || (userSession.isAdmin ? "admin" : "user");
+
+        let isOnline = navigator.onLine;
+
+        function showToast(msg) {
+            const toast = document.getElementById('sys-toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // Deep Cache Logic Engine
+        function saveToCache(key, data) { 
+            try {
+                localStorage.setItem(`ea_cache_${key}`, JSON.stringify(data)); 
+            } catch (e) { console.error("Cache Write Error", e); }
+        }
+        function loadFromCache(key) { 
+            try {
+                const cached = localStorage.getItem(`ea_cache_${key}`); 
+                return cached ? JSON.parse(cached) : null; 
+            } catch(e) { return null; }
+        }
+
+        // Screen Rotation Lock Setup (የሲስተም ሮቴሽን መከላከያ)
+        async function lockAppPortrait() {
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('portrait');
+                }
+            } catch (error) {
+                console.log("Device orientation lock not fully supported here, use cordova config.xml", error);
+            }
+        }
+
+        // 3. Init System & Offline Support
+        document.addEventListener('DOMContentLoaded', () => {
+            lockAppPortrait(); // አፑ በስልክ እንዳይዞር ሎክ ያደርጋል
+
+            if(localStorage.getItem('ea_theme') === 'dark') document.body.classList.add('dark-mode');
+            if(userRole === 'admin') document.getElementById('admin-panel').style.display = 'block';
+
+            window.addEventListener('online', updateNetworkStatus);
+            window.addEventListener('offline', updateNetworkStatus);
+            updateNetworkStatus();
+
+            // Instant render from deep cache
+            const cachedLive = loadFromCache('live');
+            if(cachedLive) applyLiveState(cachedLive);
+            renderVODs(loadFromCache('vod'));
+            renderBooks(loadFromCache('books'));
+            renderChatHistory(loadFromCache('chat') || []);
+            
+            if(isOnline) {
+                listenToLiveStream();
+                listenToComments();
+                listenToVOD();
+                listenToBooks();
+                listenToSocialLinks(); // አዲስ የተጨመረ
+            }
+
+            // Keyboard Trigger Hook for ea-keyboard.js if required
+            if (typeof EAKeyboard !== 'undefined' && EAKeyboard.init) {
+                EAKeyboard.init('#chat-msg-in');
+            }
+
+            checkSabbathModeOffline();
+            setInterval(checkSabbathModeOffline, 30000); 
+
+            setTimeout(runNativeAppTour, 1500);
+        });
+
+        function updateNetworkStatus() {
+            isOnline = navigator.onLine;
+            if(!isOnline) {
+                showToast("ከመስመር ውጭ ነዎት! የተሸጎጡ መረጃዎች እየታዩ ነው።");
+            }
+        }
+
+        // Auto Sabbath Routine (Offline Compatible)
+        function checkSabbathModeOffline() {
+            const config = loadFromCache('SystemConfig') || {};
+            const isForce = config.forceSabbath === true || config.forceSabbath === "true";
+            const isAuto = config.autoSabbath === true || config.autoSabbath === "true" || true;
+            
+            const now = new Date();
+            const day = now.getDay();
+            const hour = now.getHours();
+            const isSabbathTime = (day === 5 && hour >= 18) || (day === 6 && hour < 18);
+
+            if(isForce || (isAuto && isSabbathTime)) {
+                document.body.classList.add('sabbath-mode');
+            } else {
+                document.body.classList.remove('sabbath-mode');
+            }
+
+            if(isOnline) {
+                db.ref('SystemConfig').once('value').then(snap => {
+                    if (snap.exists()) saveToCache('SystemConfig', snap.val());
+                });
+            }
+        }
+
+        // 4. Tab Routing
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            document.querySelectorAll('.tab').forEach(t => {
+                if((tabId === 'chat' && t.innerText.includes('ውይይት')) ||
+                   (tabId === 'vod' && t.innerText.includes('ያለፉ')) ||
+                   (tabId === 'schedule' && t.innerText.includes('መርሐግብር'))) {
+                    t.classList.add('active');
+                }
+            });
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        // 5. UNBLOCKED REAL NATIVE TOUR SYSTEM
+        function runNativeAppTour() {
+            if(localStorage.getItem('ea_live_tour_v4')) return;
+            
+            const shield = document.getElementById('tour-shield');
+            const popup = document.getElementById('tour-popup');
+            const nextBtn = document.getElementById('tour-next-btn');
+            
+            const steps = [
+                { id: 'player-wrapper', title: "ቀጥታ ስርጭት ማጫወቻ", msg: "የቪዲዮ ስርጭቶችን እዚህ መከታተልና በስልክዎ መቅረጽ (Record) ማድረግ ይችላሉ። እንዲሁም የቪዲዮ ማዞሪያ (Rotate) በተን መጠቀም ይችላሉ።" },
+                { id: 'tabs-navigation', title: "የይዘት ክፍሎች", msg: "በቀጥታ ውይይት፣ ባለፉ ቪዲዮዎች (VOD) እና መርሐግብር መካከል በቀላሉ ይንሸራተቱ።", action: () => switchTab('chat') },
+                { id: 'books-fab', title: "ዲጂታል መጻሕፍት", msg: "ይህንን ቁልፍ በመጫን የመንፈስ ትንቢት መጻሕፍትን በነጻ ማውረድ ይችላሉ።" }
+            ];
+            
+            let currentStep = 0;
+            shield.classList.add('active');
+            popup.style.display = 'block';
+            
+            function showStep(idx) {
+                document.querySelectorAll('.app-tour-focus').forEach(el => el.classList.remove('app-tour-focus'));
+                
+                if(idx >= steps.length) {
+                    shield.classList.remove('active');
+                    popup.style.display = 'none';
+                    localStorage.setItem('ea_live_tour_v4', 'true');
+                    showToast("የመተግበሪያ ጉብኝት ተጠናቋል!");
+                    return;
+                }
+                
+                const step = steps[idx];
+                if(step.action) step.action();
+                
+                const target = document.getElementById(step.id);
+                if(target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.classList.add('app-tour-focus');
+                    
+                    document.getElementById('tour-popup-title').innerHTML = `<i class="fas fa-star"></i> ${step.title}`;
+                    document.getElementById('tour-popup-msg').innerText = step.msg;
+                }
+            }
+            
+            nextBtn.onclick = () => {
+                currentStep++;
+                showStep(currentStep);
+            };
+            
+            showStep(currentStep);
+        }
+
+        // 6. Floating Books Fab Actions
+        function toggleBooksOverlay(show) {
+            const modal = document.getElementById('books-overlay-modal');
+            if(show) {
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('active'), 10);
+            } else {
+                modal.classList.remove('active');
+                setTimeout(() => modal.style.display = 'none', 400);
+            }
+        }
+
+        function toggleExpand() {
+            const wrapper = document.getElementById('player-wrapper');
+            wrapper.classList.toggle('expanded');
+            document.body.style.overflow = wrapper.classList.contains('expanded') ? 'hidden' : 'auto';
+            // ካልሰፋ ሮቴሽኑን አጥፋ
+            if (!wrapper.classList.contains('expanded')) {
+                wrapper.classList.remove('rotated');
+                isVideoRotated = false;
+            }
+        }
+
+        // የቪዲዮ ማዞሪያ ኮድ (Custom Rotate Player)
+        let isVideoRotated = false;
+        function rotateVideo() {
+            const wrapper = document.getElementById('player-wrapper');
+            // የግድ Expanded መሆን አለበት ለመዞር
+            if (!wrapper.classList.contains('expanded')) {
+                toggleExpand(); 
+            }
+            isVideoRotated = !isVideoRotated;
+            if (isVideoRotated) {
+                wrapper.classList.add('rotated');
+            } else {
+                wrapper.classList.remove('rotated');
+            }
+        }
+
+        // Native In-App Recording
+        let mediaRecorder, recordedChunks = [], isRecording = false;
+        async function toggleRecord() {
+            const btn = document.getElementById('record-btn');
+            if(!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none'; a.href = url; a.download = `EA_Live_Capture_${Date.now()}.webm`;
+                        document.body.appendChild(a); a.click();
+                        window.URL.revokeObjectURL(url); recordedChunks = [];
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.classList.add('record-active');
+                    btn.innerHTML = `<i class="fas fa-stop"></i>`;
+                    stream.getVideoTracks()[0].onended = () => { if(isRecording) toggleRecord(); };
+                } catch (err) { showToast("የስክሪን ሪኮርድ ለማድረግ ፍቃድ አልተሰጠም!"); }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.classList.remove('record-active');
+                btn.innerHTML = `<i class="fas fa-record-vinyl"></i>`;
+            }
+        }
+
+        // 7. Auto URL Embed Formatter (Telegram Live Supported)
+        function formatEmbedUrl(url) {
+            url = url.trim();
+            if(url.includes('watch?v=')) {
+                return url.replace('watch?v=', 'embed/').split('&')[0];
+            } else if(url.includes('youtu.be/')) {
+                const id = url.split('youtu.be/')[1].split('?')[0];
+                return `https://www.youtube.com/embed/${id}`;
+            } else if(url.includes('t.me/') && !url.includes('?embed=')) {
+                // ለ Telegram አውቶማቲክ Embed
+                return url + (url.includes('?') ? '&embed=1&autoplay=1' : '?embed=1&autoplay=1');
+            }
+            return url;
+        }
+
+        // 8. Admin Stream Triggers & Social Links
+        function updateLiveStream() {
+            let url = document.getElementById('stream-url').value;
+            const type = document.getElementById('stream-type').value;
+            const title = document.getElementById('stream-title').value.trim() || "EA Live Stream";
+
+            if(!url) return showToast("እባክዎ ሊንክ ያስገቡ!");
+            url = formatEmbedUrl(url);
+
+            db.ref('LiveConfig').set({ isActive: true, type: type, url: url, title: title, timestamp: Date.now() })
+            .then(() => {
+                showToast("ስርጭቱ በተሳካ ሁኔታ ተጀምሯል!");
+                document.getElementById('stream-url').value = '';
+            }).catch(e => showToast("ስህተት: " + e.message));
+        }
+
+        // አዲስ የሶሻል ሊንኮች ማዘመኛ
+        function updateSocialLinks() {
+            const tg = document.getElementById('admin-tg-link').value.trim();
+            const yt = document.getElementById('admin-yt-link').value.trim();
+            db.ref('SocialLinks').set({ telegram: tg, youtube: yt }).then(() => {
+                showToast("የማህበራዊ ሚዲያ ሊንኮች ተዘምነዋል!");
+                document.getElementById('admin-tg-link').value = '';
+                document.getElementById('admin-yt-link').value = '';
+            });
+        }
+
+        let currentStreamData = null;
+        function saveToVOD() {
+            if(!currentStreamData || !currentStreamData.url) return showToast("የሚያስቀምጡት ገባሪ ስርጭት የለም!");
+            db.ref('VOD').push({
+                title: currentStreamData.title, url: currentStreamData.url, type: currentStreamData.type,
+                date: new Date().toLocaleDateString('am-ET')
+            }).then(() => {
+                db.ref('LiveConfig').update({ isActive: false });
+                showToast("ወደ ማህደር ተቀምጦ ላይቭ ተዘግቷል!");
+            });
+        }
+
+        function addNewBook() {
+            const title = document.getElementById('book-title').value.trim();
+            const author = document.getElementById('book-author').value.trim() || "EA Youth";
+            const cover = document.getElementById('book-cover').value.trim();
+            const link = document.getElementById('book-link').value.trim();
+
+            if(!title || !link) return showToast("የርዕስ እና የማውረጃ ሊንክ ማስገባት ግዴታ ነው!");
+
+            db.ref('Books').push({ title: title, author: author, cover: cover, link: link, timestamp: Date.now() })
+            .then(() => {
+                showToast("መጽሐፉ ለምእመናን ክፍት ሆኗል!");
+                document.getElementById('book-title').value = '';
+                document.getElementById('book-author').value = '';
+                document.getElementById('book-cover').value = '';
+                document.getElementById('book-link').value = '';
+            });
+        }
+
+        // 9. Syncing & Offline Robust Rendering Engines
+        function listenToLiveStream() {
+            db.ref('LiveConfig').on('value', snap => {
+                const data = snap.val();
+                saveToCache('live', data);
+                applyLiveState(data);
+            });
+        }
+
+        function applyLiveState(data) {
+            currentStreamData = data;
+            const iframe = document.getElementById('live-frame');
+            const offlineMsg = document.getElementById('offline-msg');
+            const indicator = document.getElementById('live-indicator');
+            
+            if(data && data.isActive) {
+                let finalUrl = data.url;
+                // የቪዲዮ (ፎቶ) መቆምን ለመከላከል አውቶማቲክ Autoplay መጨመር
+                if((finalUrl.includes('youtube.com') || finalUrl.includes('youtu.be')) && !finalUrl.includes('autoplay=1')) {
+                    finalUrl += (finalUrl.includes('?') ? '&' : '?') + 'autoplay=1';
+                }
+                
+                if(iframe.src !== finalUrl) iframe.src = finalUrl;
+                iframe.style.display = 'block';
+                offlineMsg.style.display = 'none'; // ፎቶ አሳይቶ እንዳይቆም ያጠፋዋል
+                indicator.style.display = 'inline-block';
+                document.getElementById('current-title').innerText = data.title;
+            } else {
+                iframe.src = ''; iframe.style.display = 'none';
+                offlineMsg.style.display = 'flex'; indicator.style.display = 'none';
+                document.getElementById('current-title').innerText = "EA App Services";
+            }
+        }
+
+        function listenToVOD() {
+            db.ref('VOD').limitToLast(20).on('value', snap => {
+                saveToCache('vod', snap.val());
+                renderVODs(snap.val());
+            });
+        }
+
+        // የሶሻል ሚዲያ ሊንኮችን አድምጦ የሚያመጣ
+        function listenToSocialLinks() {
+            db.ref('SocialLinks').on('value', snap => {
+                const data = snap.val();
+                if(data) renderSocialLinks(data);
+            });
+        }
+
+        function renderSocialLinks(data) {
+            const container = document.getElementById('social-links-container');
+            container.innerHTML = '';
+            let hasLinks = false;
+            
+            if(data.telegram) {
+                container.innerHTML += `<a href="${data.telegram}" target="_blank" class="social-btn tg-link-btn"><i class="fab fa-telegram-plane"></i> ቴሌግራም</a>`;
+                hasLinks = true;
+            }
+            if(data.youtube) {
+                container.innerHTML += `<a href="${data.youtube}" target="_blank" class="social-btn yt-link-btn"><i class="fab fa-youtube"></i> ዩቲዩብ</a>`;
+                hasLinks = true;
+            }
+            
+            container.style.display = hasLinks ? 'flex' : 'none';
+        }
+
+        function renderVODs(data) {
+            const list = document.getElementById('vod-list');
+            list.innerHTML = '';
+            if(data) {
+                Object.values(data).reverse().forEach(v => {
+                    list.innerHTML += `
+                        <div class="vod-card" onclick="playVOD('${v.url}', '${v.title.replace(/'/g, "\\'")}')">
+                            <div class="vod-thumb"><i class="fas fa-play-circle"></i></div>
+                            <div class="vod-info">
+                                <h4>${v.title}</h4>
+                                <p>${v.date} — ${v.type.toUpperCase()}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                list.innerHTML = `<p style="text-align:center; color:var(--text-sub); font-weight:600; padding: 30px;">ምንም የተቀረጸ ቪዲዮ የለም።</p>`;
+            }
+        }
+
+        function playVOD(url, title) {
+            const iframe = document.getElementById('live-frame');
+            // Autoplay Fixing
+            if(url.includes('youtube.com') && !url.includes('autoplay=1')) {
+                url += (url.includes('?') ? '&' : '?') + 'autoplay=1';
+            }
+            
+            iframe.src = url; iframe.style.display = 'block';
+            document.getElementById('offline-msg').style.display = 'none'; // የ offline ፎቶውን በግድ ያጠፋዋል
+            document.getElementById('live-indicator').style.display = 'none';
+            document.getElementById('current-title').innerText = "ማህደር: " + title;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function listenToBooks() {
+            db.ref('Books').on('value', snap => {
+                saveToCache('books', snap.val());
+                renderBooks(snap.val());
+            });
+        }
+
+        function renderBooks(data) {
+            const list = document.getElementById('books-list');
+            list.innerHTML = '';
+            if(data) {
+                Object.values(data).reverse().forEach(b => {
+                    const coverBg = b.cover ? `background-image: url('${b.cover}');` : '';
+                    list.innerHTML += `
+                        <a href="${b.link}" target="_blank" class="book-card">
+                            <div class="book-cover" style="${coverBg}">${!b.cover ? '<i class="fas fa-book"></i>' : ''}</div>
+                            <div class="book-info">
+                                <div>
+                                    <h4 class="book-title">${b.title}</h4>
+                                    <p class="book-author">${b.author}</p>
+                                </div>
+                                <div class="book-btn"><i class="fas fa-download"></i> አውርድ</div>
+                            </div>
+                        </a>
+                    `;
+                });
+            }
+        }
+
+        // 10. Chat Core Engine
+        let cachedMessages = [];
+        function sendComment() {
+            const input = document.getElementById('chat-msg-in');
+            const text = input.value.trim();
+            if(!text) return;
+            if(!isOnline) return showToast("ለመላክ ኢንተርኔት ያስፈልጋል!");
+
+            db.ref('LiveComments').push({ uid: uid, name: userName, role: userRole, text: text, time: Date.now() });
+            input.value = '';
+        }
+
+        document.getElementById('chat-msg-in').addEventListener('keypress', function (e) { if (e.key === 'Enter') sendComment(); });
+
+        function renderChatHistory(msgs) {
+            const chatBox = document.getElementById('chat-messages');
+            chatBox.innerHTML = '';
+            msgs.forEach(msgObj => appendMessageDOM(msgObj.key, msgObj.msg));
+        }
+
+        function listenToComments() {
+            db.ref('LiveComments').limitToLast(50).on('value', snap => {
+                const data = snap.val();
+                if(data) {
+                    cachedMessages = Object.keys(data).map(key => ({key, msg: data[key]}));
+                    saveToCache('chat', cachedMessages);
+                    renderChatHistory(cachedMessages);
+                }
+            });
+        }
+
+        function appendMessageDOM(key, msg) {
+            const chatBox = document.getElementById('chat-messages');
+            if(document.getElementById(`msg-${key}`)) return;
+            
+            const isMine = msg.uid === uid;
+            const roleBadge = msg.role === 'admin' ? `<span class="msg-role">Admin</span>` : '';
+            const div = document.createElement('div');
+            
+            div.className = `message ${isMine ? 'mine' : ''}`;
+            div.id = `msg-${key}`;
+            
+            let actionBtns = '';
+            if (isMine) {
+                const safeText = msg.text.replace(/'/g, "\\'").replace(/"/g, '"');
+                actionBtns = `
+                    <div class="msg-actions">
+                        <button class="msg-btn" onclick="editComment('${key}', '${safeText}')"><i class="fas fa-edit"></i> አርም</button>
+                        <button class="msg-btn delete" onclick="deleteComment('${key}')"><i class="fas fa-trash"></i> አጥፋ</button>
+                    </div>
+                `;
+            }
+
+            div.innerHTML = `
+                <div class="msg-header"><span class="msg-name">${msg.name}</span>${roleBadge}</div>
+                <div class="msg-text" id="msg-text-${key}">${msg.text}</div>
+                ${actionBtns}
+            `;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function editComment(key, oldText) {
+            const newText = prompt("መልእክትዎን ያስተካክሉ:", oldText);
+            if (newText && newText.trim() !== "" && newText !== oldText) {
+                db.ref('LiveComments').child(key).update({ text: newText.trim() });
+            }
+        }
+
+        function deleteComment(key) {
+            if (confirm("ይህን መልእክት ማጥፋት ይፈልጋሉ?")) {
+                db.ref('LiveComments').child(key).remove();
+            }
+        }
+
+        // Draggable FAB Engine
+        const fab = document.getElementById('books-fab');
+        let isFabDragging = false, hasFabMoved = false, fabStartX, fabStartY;
+
+        function fabPointerDown(e) {
+            isFabDragging = true; hasFabMoved = false;
+            fabStartX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            fabStartY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            
+            if (!fab.style.left) {
+                const rect = fab.getBoundingClientRect();
+                fab.style.left = rect.left + 'px'; fab.style.top = rect.top + 'px';
+                fab.style.bottom = 'auto'; fab.style.right = 'auto';
+            }
+        }
+
+        function fabPointerMove(e) {
+            if (!isFabDragging) return;
+            const currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const currentY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+            const dx = currentX - fabStartX, dy = currentY - fabStartY;
+            
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) { hasFabMoved = true; e.preventDefault(); }
+            if (hasFabMoved) {
+                const newLeft = parseFloat(fab.style.left) + dx, newTop = parseFloat(fab.style.top) + dy;
+                fab.style.left = Math.min(Math.max(0, newLeft), window.innerWidth - fab.offsetWidth) + 'px';
+                fab.style.top = Math.min(Math.max(0, newTop), window.innerHeight - fab.offsetHeight) + 'px';
+                fabStartX = currentX; fabStartY = currentY;
+            }
+        }
+
+        function fabPointerUp() {
+            if (!isFabDragging) return;
+            isFabDragging = false;
+            if (!hasFabMoved) toggleBooksOverlay(true);
+        }
+
+        fab.addEventListener('touchstart', fabPointerDown, { passive: false });
+        document.addEventListener('touchmove', fabPointerMove, { passive: false });
+        document.addEventListener('touchend', fabPointerUp);
+        fab.addEventListener('mousedown', fabPointerDown);
+        document.addEventListener('mousemove', fabPointerMove);
+        document.addEventListener('mouseup', fabPointerUp);
+    </script>
+    <script src="cordova.js"></script>
+    <script src="security.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script src="permissions.js"></script>
+    <script src="audio-engine.js"></script>
+    <script src="offline.js"></script>
+    
+    <script src="ea-keyboard.js"></script>    
+    <script src="ea.js"></script>
+    <script src="maintenance.js"></script>  
+    <script src="font.js"></script>
+    <script src="ea_maintenance.js"></script>
+</body>
+</html>

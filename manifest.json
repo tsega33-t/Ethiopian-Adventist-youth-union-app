@@ -1,0 +1,54 @@
+{
+  "id": "com.eayouth.union",
+  "short_name": "EA Youth",
+  "name": "EA Youth Union",
+  "description": "የድምጽ መዝሙሮችን፣ የሰንበት ትምህርትን፣ እና የውዳሴ መዝሙሮችን በአንድ ቦታ የያዘ የተሟላ የሞባይል አፕሊኬሽን።",
+  "lang": "am",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "background_color": "#121212",
+  "theme_color": "#ffd700",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay"],
+  "orientation": "portrait",
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "categories": ["education", "music", "lifestyle"],
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "1079x1080",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "logo.png",
+      "sizes": "1079x1080",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "EA Youth Union Home Screen"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "1079x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "EA Youth Union Desktop Screen"
+    }
+  ]
+}

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EA Youth Union - Choir Hub Pro Max</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#ffd700" id="theme-meta">
+    
+    <link rel="stylesheet" href="nav.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Noto+Sans+Ethiopic:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CORE SYSTEM & NATIVE APP FEEL
+           ========================================= */
+        :root {
+            --primary: #ffd700;           
+            --primary-dark: #b8860b;
+            --primary-glow: rgba(255, 215, 0, 0.4);
+            --danger: #ff4757;            
+            --success: #2ed573;
+            --info: #1e90ff;
+            
+            --bg-color: #f4f6f8;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #1a1a1a;
+            --text-muted: #636e72;
+            --border: rgba(0,0,0,0.06);
+            
+            --shadow-3d: 0 20px 40px -10px rgba(0,0,0,0.08);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        body.dark-mode {
+            --bg-color: #0f0f13;
+            --card-bg: rgba(26, 26, 30, 0.85);
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+            --border: rgba(255,255,255,0.05);
+            --shadow-3d: 0 20px 40px -10px rgba(0,0,0,0.8);
+        }
+
+        body.sabbath-mode {
+            --primary: #00f3ff; 
+            --primary-dark: #008eb3;
+            --primary-glow: rgba(0, 243, 255, 0.4);
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Poppins', 'Noto Sans Ethiopic', sans-serif; 
+            -webkit-tap-highlight-color: transparent !important; 
+            user-select: none !important; -webkit-user-select: none !important; 
+            -webkit-touch-callout: none !important; outline: none;
+            -webkit-user-drag: none;
+        }
+
+        input, textarea { user-select: auto !important; -webkit-user-select: auto !important; }
+
+        body { 
+            background: var(--bg-color); color: var(--text-main); 
+            transition: background 0.4s ease; padding-bottom: calc(110px + var(--safe-bottom)); 
+            overflow-x: hidden; overscroll-behavior-y: none; touch-action: pan-y;
+        }
+
+        body.sabbath-mode::before {
+            content: "HAPPY SABBATH - መልካም ሰንበት";
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: linear-gradient(90deg, #00f3ff, #0066ff);
+            color: #000; font-weight: 900; font-size: 11px; text-align: center; 
+            z-index: 200000; letter-spacing: 2px; padding: calc(var(--safe-top) + 4px) 0 4px;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           GLOBAL UI COMPONENTS (Upgraded)
+           ========================================= */
+        .glass-card {
+            background: var(--card-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--border); border-radius: 28px; padding: 25px 20px;
+            box-shadow: var(--shadow-3d); margin-bottom: 20px; transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .ea-input {
+            width: 100%; padding: 18px; border-radius: 18px; border: 1.5px solid var(--border);
+            background: var(--bg-color); color: var(--text-main);
+            margin-bottom: 15px; font-size: 15px; font-weight: 600; transition: 0.3s;
+        }
+        .ea-input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); transform: translateY(-2px); }
+
+        .ea-btn {
+            width: 100%; padding: 18px; border-radius: 18px; border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+            color: #000; font-size: 16px; font-weight: 900; cursor: pointer;
+            box-shadow: 0 6px 0 var(--primary-dark), 0 15px 25px rgba(0,0,0,0.15); transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .ea-btn:active { transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--primary-dark); }
+        .ea-btn.outline { background: transparent; border: 2.5px solid var(--primary); color: var(--text-main); box-shadow: none; }
+        .ea-btn.danger { background: linear-gradient(135deg, #ff4757, #c0392b); box-shadow: 0 6px 0 #c0392b, 0 15px 25px rgba(255, 71, 87, 0.2); color: #fff;}
+        .ea-btn.danger:active { box-shadow: 0 2px 0 #c0392b; }
+
+        .toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--text-main); color: var(--bg-color); padding: 14px 28px; border-radius: 30px; font-size: 14px; font-weight: 800; z-index: 1000000; transition: 0.4s cubic-bezier(0.19, 1, 0.22, 1); display: flex; align-items: center; gap: 12px; white-space: nowrap; box-shadow: 0 20px 40px rgba(0,0,0,0.4);}
+        .toast.show { top: calc(var(--safe-top) + 20px); }
+
+        .gradient-text { background: linear-gradient(135deg, var(--primary), #ffa502); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* =========================================
+           TAB NAVIGATION & STRICT ROLE ISOLATION
+           ========================================= */
+        .tab-nav { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin-bottom: 25px; padding-bottom: 10px; }
+        .tab-nav::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            white-space: nowrap; padding: 14px 22px; border: 1px solid var(--border); background: var(--card-bg);
+            color: var(--text-muted); font-weight: 800; border-radius: 20px; transition: 0.3s; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-3d);
+        }
+        .tab-btn.active { background: var(--primary); color: #000; border-color: var(--primary); box-shadow: 0 8px 25px var(--primary-glow); transform: scale(1.05); }
+
+        .tab-content { display: none; animation: slideUp 0.4s cubic-bezier(0.19, 1, 0.22, 1); }
+        .tab-content.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ROLE & STATUS TOGGLES */
+        body.role-member .leader-only { display: none !important; }
+        body.role-leader .member-only { display: none !important; }
+        body.status-pending .hide-pending { display: none !important; }
+
+        /* =========================================
+           MODERN ATTENDANCE GRID & PULSE
+           ========================================= */
+        .att-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .att-card { background: var(--card-bg); border: 1px solid var(--border); padding: 12px 16px; border-radius: 20px; display: flex; align-items: center; gap: 12px; flex: 1 1 calc(50% - 12px); min-width: 140px; box-shadow: var(--shadow-3d); transition: 0.3s; }
+        .att-card:hover { transform: translateY(-3px); }
+        .att-pulse { width: 12px; height: 12px; background: var(--success); border-radius: 50%; box-shadow: 0 0 0 0 rgba(46, 213, 115, 0.7); animation: pulse 1.5s infinite; flex-shrink: 0; }
+        @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(46, 213, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 213, 115, 0); } }
+        .att-info h4 { font-size: 14px; font-weight: 800; margin: 0; color: var(--text-main); }
+        .att-info p { font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 0; }
+
+        /* =========================================
+           APP TOUR OVERLAY (ONBOARDING)
+           ========================================= */
+        #app-tour-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            z-index: 999999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; padding: 20px;
+        }
+        #app-tour-overlay.active { opacity: 1; pointer-events: auto; }
+        .tour-card {
+            background: var(--card-bg); width: 100%; max-width: 380px; padding: 40px 25px; border-radius: 35px; text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5); transform: translateY(30px) scale(0.95); transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); border: 1px solid var(--border);
+        }
+        #app-tour-overlay.active .tour-card { transform: translateY(0) scale(1); }
+        .tour-icon-wrap { width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; color: #000; margin: 0 auto 20px; box-shadow: 0 15px 30px var(--primary-glow); }
+        .tour-title { font-size: 24px; font-weight: 900; margin-bottom: 12px; color: var(--text-main); }
+        .tour-desc { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 30px; line-height: 1.6; }
+        .tour-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 30px; }
+        .tour-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: 0.3s; }
+        .tour-dot.active { background: var(--primary); width: 25px; border-radius: 10px; box-shadow: 0 0 10px var(--primary-glow); }
+        .tour-buttons { display: flex; gap: 15px; }
+
+        /* =========================================
+           DASHBOARD & CHAT SPECIFICS
+           ========================================= */
+        .dash-stat-box { background: var(--bg-color); padding: 20px; border-radius: 20px; text-align: center; border: 1px solid var(--border); flex: 1; box-shadow: inset 0 2px 10px rgba(0,0,0,0.02); }
+        .dash-stat-box h2 { color: var(--primary); font-size: 28px; font-weight: 900; margin-bottom: 5px; text-shadow: 0 5px 15px var(--primary-glow);}
+        .dash-stat-box p { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;}
+
+        .chat-box { height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; padding-right: 5px;}
+        .msg-bubble { max-width: 80%; padding: 14px 18px; border-radius: 20px; font-size: 14px; line-height: 1.5; position: relative; word-break: break-word;}
+        .msg-sent { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #000; align-self: flex-end; border-bottom-right-radius: 6px; box-shadow: 0 8px 20px var(--primary-glow); }
+        .msg-recv { background: var(--card-bg); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 6px; box-shadow: var(--shadow-3d); }
+        .msg-sender { font-size: 11px; font-weight: 900; opacity: 0.7; margin-bottom: 6px; display: block; }
+        .msg-media img, .msg-media video { max-width: 100%; border-radius: 12px; margin-top: 8px; }
+        .file-upload-preview { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none;}
+        .preview-item { position: relative; width: 60px; height: 60px; border-radius: 12px; background: var(--border); overflow: hidden; flex-shrink: 0;}
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+        .remove-preview { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.6); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; backdrop-filter: blur(5px);}
+
+        /* =========================================
+           PRESENTATION MODE
+           ========================================= */
+        #presentation-modal { position: fixed; inset: 0; background: #000; color: #fff; z-index: 200000; display: none; flex-direction: column; opacity: 0; transition: opacity 0.4s; }
+        #presentation-modal.active { display: flex; opacity: 1; }
+        .pres-header { padding: calc(var(--safe-top) + 20px) 20px 15px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent); position: absolute; width: 100%; z-index: 10; }
+        .pres-title { font-size: 22px; font-weight: 900; color: var(--primary); text-shadow: 0 2px 15px rgba(255,215,0,0.5); }
+        .pres-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; text-align: center; touch-action: none; }
+        .pres-lyrics { font-size: 32px; font-weight: 800; line-height: 1.8; white-space: pre-wrap; transition: font-size 0.1s; text-shadow: 0 5px 20px rgba(0,0,0,0.9); padding: 40px 10px; }
+
+        /* =========================================
+           AUTH SCREENS
+           ========================================= */
+        #auth-screen { position: fixed; inset: 0; background: var(--bg-color); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.5s; overflow-y: auto; }
+        .auth-card { background: var(--card-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid var(--border); border-radius: 35px; padding: 40px 25px; box-shadow: var(--shadow-3d); text-align: center; width: 100%; max-width: 420px; display: none; }
+        .auth-switch { margin-top: 25px; font-size: 14px; color: var(--text-muted); font-weight: 600; }
+        .auth-switch span { color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+    <!-- GLOBAL TOAST NOTIFICATION -->
+    <div id="app-toast" class="toast"><i class="fas fa-info-circle"></i> <span id="toast-msg"></span></div>
+
+    <!-- ONSCREEN TOUR OVERLAY -->
+    <div id="app-tour-overlay">
+        <div class="tour-card">
+            <div class="tour-icon-wrap" id="tour-icon"><i class="fas fa-rocket"></i></div>
+            <h2 class="tour-title" id="tour-title">እንኳን በደህና መጡ!</h2>
+            <p class="tour-desc" id="tour-desc">አዲሱን እና ዘመናዊውን የ መዘምራን Hub መተግበሪያ ይቃኙ።</p>
+            <div class="tour-dots" id="tour-dots">
+                <div class="tour-dot active"></div>
+                <div class="tour-dot"></div>
+                <div class="tour-dot"></div>
+                <div class="tour-dot"></div>
+            </div>
+            <div class="tour-buttons">
+                <button class="ea-btn outline" style="flex:1; padding: 14px;" onclick="AppTour.complete()">ዝለል</button>
+                <button class="ea-btn" style="flex:2; padding: 14px;" onclick="AppTour.next()">ቀጣይ <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GLOBAL PRESENTATION MODAL -->
+    <div id="presentation-modal">
+        <div class="pres-header">
+            <div class="pres-title" id="pres-title">ርዕስ</div>
+            <div style="display:flex; gap:10px;">
+                <button class="leader-only" onclick="ChoirPresentation.closeGlobal()" style="background:var(--danger); color:#fff; border:none; padding:12px 24px; border-radius:18px; font-weight:900; box-shadow: 0 8px 25px rgba(255, 71, 87, 0.5); cursor:pointer;"><i class="fas fa-power-off"></i> ዝጋ (ለሁሉም)</button>
+                <button class="member-only" onclick="ChoirPresentation.closeLocal()" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:12px 24px; border-radius:18px; font-weight:900; backdrop-filter:blur(10px); cursor:pointer;"><i class="fas fa-times"></i> ዝጋ</button>
+            </div>
+        </div>
+        <div class="pres-body" id="pres-touch-area">
+            <div class="pres-lyrics" id="pres-lyrics">ግጥም እዚህ ይታያል...</div>
+            <audio id="pres-audio" controls style="margin-top: 30px; display: none; width: 85%; border-radius: 30px;"></audio>
+        </div>
+    </div>
+
+    <!-- AUTHENTICATION SCREENS -->
+    <div id="auth-screen">
+        <!-- 1. Join / Member Login Card -->
+        <div class="auth-card" id="card-join" style="display: block;">
+            <i class="fas fa-music" style="font-size: 55px; color: var(--primary); margin-bottom: 20px; filter: drop-shadow(0 10px 20px var(--primary-glow));"></i>
+            <h2 style="font-weight: 900; margin-bottom: 30px; font-size:26px;">መዘምራንን ይቀላቀሉ</h2>
+            
+            <div id="quick-login-section" style="display: none; margin-bottom: 25px;">
+                <input type="text" id="auth-quick-code" class="ea-input" placeholder="የመዘምራን ኮድ (User Code)">
+                <button class="ea-btn" onclick="ChoirAuth.loginWithCode()">በፍጥነት ይግቡ <i class="fas fa-bolt"></i></button>
+                <hr style="border: 0; height: 1px; background: var(--border); margin: 30px 0;">
+            </div>
+
+            <p style="font-size: 13px; margin-bottom: 15px; font-weight: 800; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 1px;">ለአዲስ አባል</p>
+            <input type="text" id="auth-name" class="ea-input" placeholder="ሙሉ ስምዎ">
+            <input type="text" id="auth-choir-name" class="ea-input" placeholder="የመዘምራን ስም (ምሳሌ: ማራናታ)">
+            <input type="text" id="auth-code" class="ea-input" placeholder="የመዘምራን ኮድ (User Code)">
+            
+            <button class="ea-btn outline" onclick="ChoirAuth.requestJoin()">Join Request ላክ <i class="fas fa-paper-plane"></i></button>
+            <p class="auth-switch">የመዘምራን መሪ ነዎት? <span onclick="ChoirAuth.switchUI('leader-login')">በ Leader መግቢያ ይግቡ</span></p>
+        </div>
+
+        <!-- 2. Leader Login Card -->
+        <div class="auth-card" id="card-leader-login">
+            <i class="fas fa-crown" style="font-size: 55px; color: var(--primary); margin-bottom: 20px; filter: drop-shadow(0 10px 20px var(--primary-glow));"></i>
+            <h2 style="font-weight: 900; margin-bottom: 30px; font-size:26px;">የመሪ መግቢያ</h2>
+            <input type="text" id="login-choir" class="ea-input" placeholder="የመዘምራን ስም">
+            <input type="password" id="login-leader-code" class="ea-input" placeholder="የመሪ ኮድ (Leader Code)">
+            
+            <button class="ea-btn" onclick="ChoirAuth.leaderLogin()">ይግቡ <i class="fas fa-sign-in-alt"></i></button>
+            <p class="auth-switch">አዲስ ኳየር መክፈት ይፈልጋሉ? <span onclick="ChoirAuth.switchUI('create')">Create Choir</span></p>
+            <p class="auth-switch" style="margin-top: 15px;"><span onclick="ChoirAuth.switchUI('join')"><i class="fas fa-arrow-left"></i> ወደ አባል መግቢያ ተመለስ</span></p>
+        </div>
+
+        <!-- 3. Create Choir Card -->
+        <div class="auth-card" id="card-create">
+            <i class="fas fa-plus-circle" style="font-size: 55px; color: var(--primary); margin-bottom: 20px; filter: drop-shadow(0 10px 20px var(--primary-glow));"></i>
+            <h2 style="font-weight: 900; margin-bottom: 30px; font-size:26px;">አዲስ Choir ፍጠር</h2>
+            <input type="text" id="create-choir-name" class="ea-input" placeholder="የመዘምራን ስም">
+            <input type="text" id="create-leader-name" class="ea-input" placeholder="የመሪው ስም">
+            
+            <button class="ea-btn" onclick="ChoirAuth.createChoir()">Create & Get Codes <i class="fas fa-magic"></i></button>
+            <p class="auth-switch"><span onclick="ChoirAuth.switchUI('leader-login')"><i class="fas fa-arrow-left"></i> ወደ መግቢያ ተመለስ</span></p>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="main-app" style="display: none; padding: calc(25px + var(--safe-top)) 20px 20px; max-width: 600px; margin: 0 auto;">
+        
+        <!-- App Header -->
+        <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <img id="header-logo" src="logo.png" style="width:55px; height:55px; border-radius:50%; object-fit:cover; border:2.5px solid var(--primary); box-shadow: 0 8px 20px var(--primary-glow);">
+                <div>
+                    <h1 id="ui-choir-name" class="gradient-text" style="font-size:24px; font-weight:900; line-height:1.2;">Choir Name</h1>
+                    <p style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing: 0.5px;"><i class="fas fa-user-circle"></i> <span id="ui-user-name">User</span> • <span id="ui-user-role">Role</span></p>
+                </div>
+            </div>
+            <div onclick="toggleTheme()" style="width:48px; height:48px; border-radius:16px; background:var(--card-bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-3d); font-size: 18px;"><i id="theme-icon" class="fas fa-moon"></i></div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="AppCore.switchTab('dashboard')"><i class="fas fa-home"></i> ዋና ገጽ</button>
+            <button class="tab-btn hide-pending" onclick="AppCore.switchTab('practice')"><i class="fas fa-music"></i> መለማመጃ</button>
+            <button class="tab-btn hide-pending" onclick="AppCore.switchTab('chat')"><i class="fas fa-comments"></i> መወያያ</button>
+            <button class="tab-btn leader-only" onclick="AppCore.switchTab('admin')"><i class="fas fa-shield-alt"></i> አድሚን</button>
+            <button class="tab-btn" onclick="AppCore.switchTab('profile')"><i class="fas fa-user-cog"></i> ፕሮፋይል</button>
+        </div>
+
+        <!-- 1. DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content active">
+            <!-- Pending Alert for new members -->
+            <div class="glass-card member-only" id="pending-alert" style="border-left: 6px solid #ffa502;">
+                <h3 style="color:#ffa502; font-size:18px; font-weight:900;"><i class="fas fa-clock"></i> ማረጋገጫ በመጠባበቅ ላይ</h3>
+                <p style="font-size:14px; font-weight:600; margin-top:8px; color:var(--text-muted);">ወደ ኳየር ለመግባት የጠየቁት ጥያቄ በመሪው እስኪፈቀድ ይጠብቁ።</p>
+            </div>
+
+            <!-- Stats Header for Leaders -->
+            <div class="leader-only" style="display:flex; gap:15px; margin-bottom:25px;">
+                <div class="dash-stat-box">
+                    <h2 id="dash-members-count">0</h2>
+                    <p>ጠቅላላ አባላት</p>
+                </div>
+                <div class="dash-stat-box">
+                    <h2 id="dash-songs-count">0</h2>
+                    <p>መዝሙሮች</p>
+                </div>
+            </div>
+
+            <div class="glass-card hide-pending">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-bullhorn" style="color:var(--primary);"></i> አዳዲስ ማስታወቂያዎች</h3>
+                <div id="announcement-list"></div>
+            </div>
+
+            <div class="glass-card hide-pending">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-calendar-alt" style="color:var(--primary);"></i> ቀጣይ ፕሮግራሞች</h3>
+                <div id="programs-list">
+                    <div style="padding:15px; background:var(--bg-color); border-radius:16px; border:1px solid var(--border); font-size:14px; font-weight:700;"><i class="fas fa-church" style="color:var(--primary); margin-right:8px;"></i> የሰንበት ፕሮግራም (ቅዳሜ 3:00)</div>
+                </div>
+            </div>
+
+            <div class="glass-card leader-only" style="border-left: 5px solid var(--success);">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-user-plus"></i> አዲስ የአባልነት ጥያቄዎች</h3>
+                <div id="pending-requests"></div>
+            </div>
+        </div>
+
+        <!-- 2. PRACTICE TAB -->
+        <div id="tab-practice" class="tab-content hide-pending">
+            
+            <div class="glass-card leader-only">
+                <h3 style="font-size:18px; margin-bottom:10px; font-weight:900;"><i class="fas fa-gavel"></i> የምርጫ መቆጣጠሪያ</h3>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px; font-weight:600;">አባላት የየራሳቸውን ምርጫ እንዲያቀርቡና ድምፅ እንዲሰጡ ምርጫውን ይክፈቱ።</p>
+                <div style="display:flex; gap:10px;">
+                    <button class="ea-btn outline" id="btn-vote-toggle" onclick="ChoirData.toggleVoting()" style="flex:1;">ምርጫ ክፈት</button>
+                    <button class="ea-btn danger" onclick="ChoirData.finishPractice()" style="flex:1;"><i class="fas fa-flag-checkered"></i> ልምምድ ጨርስ</button>
+                </div>
+            </div>
+
+            <div class="glass-card" id="suggest-section" style="display:none; border:2px dashed var(--primary);">
+                <h3 style="font-size:18px; margin-bottom:10px; font-weight:900;"><i class="fas fa-lightbulb" style="color:var(--primary);"></i> መዝሙር ይጠቁሙ</h3>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px; font-weight:600;">ምርጫ ክፍት ነው። (ከታች ባሉት መንገዶች መዝሙር ያክሉ)</p>
+                
+                <div style="background:var(--bg-color); padding:18px; border-radius:20px; border:1px solid var(--border); margin-bottom:18px;">
+                    <h4 style="font-size:14px; margin-bottom:12px; font-weight:800;"><i class="fas fa-search"></i> ከ Hymnal/Mezmur አስመጣ</h4>
+                    <div style="display:flex; gap:12px;">
+                        <input type="number" id="import-id" class="ea-input" placeholder="መዝሙር ቁጥር" style="margin:0;">
+                        <button class="ea-btn" style="margin:0; width:120px;" onclick="ChoirData.importFromGlobalDB()">ፈልግ</button>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-color); padding:18px; border-radius:20px; border:1px solid var(--border);">
+                    <h4 style="font-size:14px; margin-bottom:12px; font-weight:800;"><i class="fas fa-upload"></i> አዲስ ግጥም እና ኦዲዮ ይጫኑ</h4>
+                    <input type="text" id="custom-song-title" class="ea-input" placeholder="የርዕስ ስም">
+                    <textarea id="custom-song-lyrics" class="ea-input" rows="3" placeholder="የመዝሙሩ ግጥም..." style="resize:none;"></textarea>
+                    <input type="file" id="custom-song-file" class="ea-input" accept="audio/*" style="padding:12px;">
+                    <button class="ea-btn" onclick="ChoirData.uploadSuggestion()"><i class="fas fa-cloud-upload-alt"></i> ጥቆማውን ላክ</button>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                    <h3 style="font-size:18px; margin:0; font-weight:900;"><i class="fas fa-list-ol"></i> የተመረጡ መዝሙሮች</h3>
+                    <span id="vote-status-badge" style="font-size:11px; font-weight:900; text-transform:uppercase; color:var(--primary); background:rgba(255,215,0,0.1); padding:8px 14px; border-radius:15px;">ምርጫ ተዘግቷል</span>
+                </div>
+                <div id="practice-songs-list"></div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-history" style="color:var(--primary);"></i> የመዝሙር ልምምድ ታሪክ</h3>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px; font-weight:600;">ከዚህ በፊት የተጠኑና የተዘመሩ መዝሙሮች ከነ ቀናቸው እዚህ ይቀመጣሉ።</p>
+                <div id="practice-history-list"></div>
+            </div>
+        </div>
+
+        <!-- 3. CHAT TAB -->
+        <div id="tab-chat" class="tab-content hide-pending">
+            <div class="glass-card" style="padding:20px;">
+                <div class="chat-box" id="chat-container"></div>
+                
+                <div class="file-upload-preview" id="chat-file-preview"></div>
+
+                <div style="display:flex; gap:12px; align-items:center; margin-top:15px;">
+                    <button style="width:55px; height:55px; flex-shrink:0; border-radius:50%; border:1px solid var(--border); background:var(--bg-color); color:var(--text-main); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; box-shadow:var(--shadow-3d); transition:0.2s;" onclick="document.getElementById('chat-file').click()"><i class="fas fa-paperclip"></i></button>
+                    <input type="file" id="chat-file" hidden accept="image/*, audio/*, video/*, .pdf, .doc, .docx" onchange="ChoirChat.previewFile(event)">
+                    
+                    <input type="text" id="chat-input" class="ea-input" style="margin:0; border-radius:30px; flex:1; padding:18px 25px;" placeholder="መልዕክት ይፃፉ...">
+                    
+                    <button class="ea-btn" style="margin:0; width:55px; height:55px; flex-shrink:0; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; box-shadow: 0 8px 25px var(--primary-glow);" onclick="ChoirChat.sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ADMIN TAB (Leader Only) -->
+        <div id="tab-admin" class="tab-content leader-only">
+            <div class="glass-card">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-bullhorn"></i> ማስታወቂያ ላክ</h3>
+                <input type="text" id="admin-announcement-text" class="ea-input" placeholder="ማስታወቂያውን ይፃፉ...">
+                <button class="ea-btn outline" onclick="ChoirAdmin.postAnnouncement()"><i class="fas fa-paper-plane"></i> አሰራጭ</button>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="font-size:18px; margin-bottom:10px; font-weight:900;"><i class="fas fa-clipboard-check"></i> የዛሬ ክትትል (Live Attendance)</h3>
+                <p style="font-size:13px; margin-bottom:20px; color:var(--text-muted); font-weight:600;">በአሁኑ ሰዓት ኦንላይን ያሉ የኳየር አባላት (Real-time)</p>
+                <div id="live-attendance-list" class="att-grid"></div>
+                <button class="ea-btn" onclick="ChoirAdmin.saveAttendanceHistory()" style="margin-top:10px;"><i class="fas fa-save"></i> ወደ ሂስትሪ አስቀምጥ</button>
+            </div>
+
+            <div class="glass-card" style="border-left: 5px solid var(--info);">
+                <h3 style="font-size:18px; margin-bottom:10px; font-weight:900;"><i class="fas fa-envelope-open-text"></i> የአባላት ጥያቄዎች / Inbox</h3>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px; font-weight:600;">ከአባላት በግል የሚላኩ ፋይሎች እና ጥያቄዎች እዚህ ይደርሳሉ።</p>
+                <div id="admin-inbox-list"></div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-history"></i> የክትትል ሂስትሪ</h3>
+                <div id="attendance-history-list"></div>
+            </div>
+        </div>
+
+        <!-- 5. PROFILE TAB -->
+        <div id="tab-profile" class="tab-content">
+            <div class="glass-card" style="text-align:center; position:relative;">
+                <div class="leader-only" style="position:absolute; top:20px; right:20px; cursor:pointer; color:var(--primary); font-size:18px;" onclick="ChoirProfile.editChoirName()"><i class="fas fa-edit"></i></div>
+                
+                <div style="position:relative; width:130px; height:130px; margin:0 auto 20px;">
+                    <img id="prof-logo" src="logo.png" style="width:100%; height:100%; border-radius:50%; object-fit:cover; border:4px solid var(--primary); box-shadow: 0 15px 35px rgba(0,0,0,0.25);">
+                    <div class="leader-only" onclick="document.getElementById('logo-upload').click()" style="position:absolute; bottom:5px; right:5px; background:var(--primary); color:#000; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 5px 15px rgba(0,0,0,0.4); font-size:16px;"><i class="fas fa-camera"></i></div>
+                    <input type="file" id="logo-upload" hidden accept="image/*" onchange="ChoirProfile.updateLogo(event)">
+                </div>
+                <h2 id="prof-name-display" style="font-weight:900; font-size:26px;">Name</h2>
+                <p style="font-size:15px; font-weight:800; color:var(--primary); margin-top:8px; text-transform:uppercase; letter-spacing:1px;" id="prof-role-display">Role</p>
+                <p id="prof-stats" style="font-size:14px; color:var(--text-muted); font-weight:700; margin-top:10px; background:var(--bg-color); display:inline-block; padding:8px 20px; border-radius:25px; border:1px solid var(--border); box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);">ክትትል: 0 ቀናት</p>
+            </div>
+
+            <div class="glass-card member-only hide-pending">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-paper-plane" style="color:var(--primary);"></i> ለአድሚን መልዕክት ላክ</h3>
+                <textarea id="dm-message" class="ea-input" rows="3" placeholder="የግል ጥያቄ፣ ፎቶ፣ ፋይል..." style="resize:none;"></textarea>
+                <input type="file" id="dm-file" class="ea-input" style="padding:12px;">
+                <button class="ea-btn" onclick="ChoirProfile.sendDirectMessage()"><i class="fas fa-paper-plane"></i> ላክ</button>
+            </div>
+
+            <div class="glass-card leader-only">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-users-cog"></i> አባላትን መቆጣጠሪያ</h3>
+                <div id="manage-members-list"></div>
+            </div>
+
+            <div class="glass-card leader-only">
+                <h3 style="font-size:18px; margin-bottom:18px; font-weight:900;"><i class="fas fa-key"></i> የኳየር ኮዶች (Security)</h3>
+                <div style="background:var(--bg-color); padding:20px; border-radius:20px; border:1px solid var(--border); margin-bottom:18px; text-align:center;">
+                    <p style="font-size:13px; font-weight:800; color:var(--text-muted); margin-bottom:8px;">የአባል መግቢያ ኮድ (User Code)</p>
+                    <h2 id="prof-user-code" style="color:var(--primary); font-family:monospace; font-size:32px; letter-spacing:3px; text-shadow:0 5px 15px var(--primary-glow);">...</h2>
+                </div>
+                <button class="ea-btn outline" onclick="ChoirProfile.generateNewCode()"><i class="fas fa-sync-alt"></i> አዲስ ኮድ ፍጠር</button>
+            </div>
+
+            <button class="ea-btn danger" onclick="ChoirAuth.logout()"><i class="fas fa-sign-out-alt"></i> ውጣ (Log Out)</button>
+        </div>
+
+    </div>
+
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    
+    <!-- YOUR SCRIPTS -->
+    <script src="cordova.js"></script>
+    <script src="security.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script src="permissions.js"></script>
+    <script src="audio-engine.js"></script>
+    <script src="offline.js"></script>
+    
+    
+    <script src="nav.js"></script>
+    <script src="choir.js"></script>  
+    <script src="ea-keyboard.js"></script>    
+    <script src="ea.js"></script>
+    <script src="maintenance.js"></script>  
+    <script src="font.js"></script>
+    <script src="ea_maintenance.js"></script>
+            
+</body>
+</html>

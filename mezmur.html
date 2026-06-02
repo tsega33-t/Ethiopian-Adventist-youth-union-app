@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EA Mezmurs - Audio Library</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#ffd700" id="theme-meta">
+    
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="font.css">
+    <link rel="stylesheet" href="nav.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Noto+Sans+Ethiopic:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. SYSTEM VARIABLES & 3D DESIGN
+           ========================================= */
+        :root {
+            --primary: #ffd700;
+            --primary-dark: #b8860b;
+            --primary-glow: rgba(255, 215, 0, 0.4);
+            --accent: #ff4757;
+            --danger: #ff4757;
+            
+            --bg: #f4f6f8; 
+            --surface: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #636e72;
+            --border: rgba(0,0,0,0.05);
+            
+            /* 3D Design Variables */
+            --shadow-3d: 0 15px 35px -5px rgba(0,0,0,0.1), 0 10px 15px -5px rgba(0,0,0,0.05);
+            --shadow-inset: inset 0 2px 5px rgba(255, 255, 255, 0.8), inset 0 -3px 5px rgba(0, 0, 0, 0.05);
+            
+            --radius: 20px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+        }    
+
+        /* Dark Mode Overrides */
+        body.dark-mode {
+            --bg: #0a0a0c;
+            --surface: #161618;
+            --text-main: #e0e0e0;
+            --text-sub: #888888;
+            --border: rgba(255,255,255,0.08);
+            --shadow-3d: 0 15px 35px -5px rgba(0,0,0,0.6), 0 10px 15px -5px rgba(0,0,0,0.4);
+            --shadow-inset: inset 0 2px 5px rgba(255, 255, 255, 0.05), inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Sabbath Mode Overrides & Banner */
+        body.sabbath-mode {
+            --primary: #00f3ff;
+            --primary-dark: #008eb3;
+            --primary-glow: rgba(0, 243, 255, 0.4);
+        }
+        
+        body.sabbath-mode::before {
+            content: "HAPPY SABBATH - መልካም ሰንበት";
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: linear-gradient(90deg, #00f3ff, #0066ff);
+            color: #000; font-weight: 900; font-size: 11px;
+            text-align: center; z-index: 200000; letter-spacing: 2px;
+            padding: calc(var(--safe-top) + 4px) 0 4px;
+            box-shadow: 0 5px 15px rgba(0, 243, 255, 0.3);
+        }
+        
+        body.sabbath-mode header {
+            top: calc(var(--safe-top) + 24px); 
+        }
+
+        /* Global Reset & Font Scaling Prevention */
+        html, body {
+            -webkit-text-size-adjust: 100%; /* Prevents system font size from breaking layout */
+            text-size-adjust: 100%;
+        }
+
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; outline: none; user-select: none; }
+        
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Poppins', 'Noto Sans Ethiopic', 'Rajdhani', sans-serif;
+            background-color: var(--bg); color: var(--text-main);
+            padding-bottom: calc(90px + var(--safe-bottom));
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-x: hidden; opacity: 1;
+        }
+
+        body.page-exiting { opacity: 0; transform: translateY(15px) scale(0.98); }
+
+        /* =========================================
+           2. UI COMPONENTS (HEADER, SEARCH, CARDS)
+           ========================================= */
+        
+        header {
+            padding: calc(25px + var(--safe-top)) 20px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg); position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            margin-bottom: 15px; transition: top 0.3s ease;
+        }
+
+        .header-top { display: flex; flex-direction: column; }
+        .page-title h1 { margin: 0; font-size: clamp(20px, 5vw, 24px); font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .page-title span { font-size: 11px; color: var(--primary-dark); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Network Status Dot */
+        .network-status-dot {
+            width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+            background: #4caf50; box-shadow: 0 0 8px #4caf50; transition: all 0.3s ease;
+            margin-bottom: 3px;
+        }
+        .network-status-dot.offline {
+            background: #ff4757; box-shadow: 0 0 8px #ff4757;
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .action-btn {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: linear-gradient(145deg, var(--surface), var(--bg)); 
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); font-size: 18px; cursor: pointer;
+            box-shadow: var(--shadow-3d), var(--shadow-inset);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .action-btn:active { transform: translateY(4px) scale(0.95); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        /* Search Input */
+        .search-container { position: relative; margin: 0 20px 15px; }
+        .search-input {
+            width: 100%; height: 55px; border-radius: 18px; 
+            background: linear-gradient(145deg, var(--surface), var(--bg)); border: 1px solid var(--border);
+            padding: 0 50px 0 20px; font-size: 15px; color: var(--text-main); font-family: inherit; font-weight: 600;
+            box-shadow: var(--shadow-inset), 0 5px 15px rgba(0,0,0,0.02);
+            transition: 0.3s;
+        }
+        .search-input:focus { 
+            box-shadow: var(--shadow-inset), 0 0 15px var(--primary-glow); border-color: var(--primary);
+        }
+        .search-icon { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--primary-dark); font-size: 18px; }
+
+        /* Categories Scroll */
+        .category-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 5px 20px 15px; scrollbar-width: none; }
+        .category-scroll::-webkit-scrollbar { display: none; }
+        
+        .chip {
+            padding: 10px 22px; border-radius: 30px; 
+            background: linear-gradient(145deg, var(--surface), var(--bg)); border: 1px solid var(--border);
+            color: var(--text-sub); font-size: clamp(12px, 3.5vw, 13px); font-weight: 700; white-space: nowrap; cursor: pointer; 
+            box-shadow: var(--shadow-3d);
+            transition: all 0.3s;
+        }
+        .chip:active { transform: scale(0.95); }
+        .chip.active { 
+            background: var(--primary); color: #000; border-color: var(--primary-dark);
+            box-shadow: 0 10px 20px var(--primary-glow); 
+        }
+
+        /* Library Stats */
+        .library-stats { padding: 5px 20px 15px; font-size: 12px; color: var(--text-sub); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Mezmur List & Cards */
+        .mezmur-list { padding: 0 20px; display: flex; flex-direction: column; gap: 18px; perspective: 1000px; }
+
+        .mezmur-card {
+            background: linear-gradient(145deg, var(--surface), var(--bg)); border-radius: 20px; 
+            padding: 14px; display: flex; align-items: center; gap: 15px; border: 1px solid var(--border);
+            box-shadow: var(--shadow-3d), var(--shadow-inset);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; overflow: hidden; transform-style: preserve-3d;
+        }
+        .mezmur-card:active { 
+            transform: scale(0.96) translateZ(-10px); 
+            box-shadow: inset 5px 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card-index { position: absolute; left: 0; top: 0; background: var(--primary); color: #000; font-size: 11px; padding: 4px 10px; border-bottom-right-radius: 12px; z-index: 2; font-weight: 900; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        
+        .card-img-box { 
+            width: clamp(55px, 15vw, 65px); height: clamp(55px, 15vw, 65px); 
+            border-radius: 15px; background: var(--surface); 
+            overflow: hidden; flex-shrink: 0; position: relative; 
+            box-shadow: var(--shadow-inset); padding: 3px; 
+        }
+        
+        .card-img { 
+            width: 100%; height: 100%; 
+            object-fit: cover; 
+            object-position: center;
+            border-radius: 12px; transition: 0.5s; 
+        }
+        
+        .playing-indicator { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; backdrop-filter: blur(2px); border-radius: 12px; }
+        .wave-bar { width: 3px; height: 12px; background: var(--primary); margin: 0 1.5px; animation: wave 0.8s infinite ease-in-out; }
+        @keyframes wave { 0%, 100% { height: 6px; } 50% { height: 18px; } }
+
+        .card-info { flex: 1; min-width: 0; }
+        .card-title { margin: 0; font-size: clamp(14px, 4vw, 16px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+        .card-singer { margin: 5px 0 0; font-size: 12px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+        .card-actions { display: flex; align-items: center; gap: 8px; }
+        .btn-icon { 
+            width: clamp(34px, 10vw, 38px); height: clamp(34px, 10vw, 38px); border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            border: none; background: var(--bg); color: var(--text-sub); font-size: 16px; cursor: pointer; 
+            box-shadow: var(--shadow-3d); transition: 0.2s; 
+        }
+        .btn-icon:active { box-shadow: var(--shadow-inset); transform: translateY(2px); }
+        .btn-play { background: var(--primary); color: #000; box-shadow: 0 5px 15px var(--primary-glow); }
+        .btn-fav.active { color: var(--accent); }
+
+        /* Toast & Loaders */
+        #toast { position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); color: white; padding: 12px 24px; border-radius: 15px; font-size: 13px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000; font-weight: 600; text-align: center; width: max-content; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+        
+        .skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--bg) 50%, var(--surface) 75%); background-size: 200% 100%; animation: loading 1.5s infinite; border: 1px solid var(--border); }
+        @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* =========================================
+           3. 3D ENFORCED ONBOARDING TOUR (Fix for overlapping)
+           ========================================= */
+        #ea-tour-layer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            z-index: 999999; display: none; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .tour-highlighted {
+            position: relative !important; z-index: 1000000 !important;
+            box-shadow: 0 0 0 6px var(--primary), 0 0 50px var(--primary-glow) !important;
+            transform: scale(1.02) !important; border-radius: inherit; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            background: var(--surface) !important; pointer-events: none; /* Prevent clicking away */
+        }
+        .tour-card-3d {
+            position: fixed; width: 90vw; max-width: 320px; background: var(--surface);
+            padding: 25px; border-radius: 20px; border: 2px solid var(--primary);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), inset 0 2px 10px rgba(255,255,255,0.1);
+            z-index: 1000001; display: flex; flex-direction: column; gap: 10px;
+            transform: translate(-50%, 20px); left: 50%; bottom: 30px; opacity: 0; transition: all 0.4s var(--ease-out-expo);
+            pointer-events: none; text-align: center;
+        }
+        .tour-card-3d.active { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+        .tour-card-3d h3 { margin: 0; font-size: 18px; color: var(--text-main); font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .tour-card-3d h3 i { color: var(--primary); font-size: 24px; filter: drop-shadow(0 2px 5px var(--primary-glow)); }
+        .tour-card-3d p { margin: 0; font-size: 14px; color: var(--text-sub); line-height: 1.6; font-weight: 600; }
+        .tour-controls { display: flex; justify-content: center; align-items: center; margin-top: 15px; gap: 15px; }
+        
+        .tour-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #000;
+            border: none; padding: 12px 30px; border-radius: 12px; font-weight: 800; font-size: 15px;
+            box-shadow: 0 4px 0 var(--primary-dark), 0 10px 15px rgba(0,0,0,0.2); cursor: pointer; transition: 0.2s; width: 100%;
+        }
+        .tour-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-dark), 0 5px 10px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="page-transition">
+    
+    <div id="toast"></div>
+
+    <!-- 3D Enforced Onboarding Tour -->
+    <div id="ea-tour-layer"></div>
+    <div id="ea-tour-card" class="tour-card-3d">
+        <h3><i id="tour-icon" class="fas fa-headphones"></i> <span id="tour-title">እንኳን በደህና መጡ!</span></h3>
+        <p id="tour-desc">ወደ EA Youth Union ዘመናዊ የመዝሙር ማዳመጫ ገጽ እንኳን በሰላም መጡ።</p>
+        <div class="tour-controls">
+            <button class="tour-btn" id="tour-next-btn" onclick="OnboardingTour.next()">ቀጣይ <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <header id="tour-header">
+        <div class="header-top">
+            <div class="page-title">
+                <h1>መዝሙር <span id="network-dot" class="network-status-dot"></span></h1>
+            </div>
+            <span id="sub-brand">EA YOUTH UNION AUDIO LIBRARY</span>
+        </div>
+        <div class="header-actions">
+            <div class="action-btn" onclick="toggleTheme()">
+                <i id="theme-icon" class="fas fa-moon"></i>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-container" id="tour-search">
+        <input type="text" id="search-input" class="search-input" placeholder="በቁጥር፣ በዘማሪ ስም ወይም በርዕስ..." onkeyup="handleSearch()">
+        <i class="fas fa-search search-icon"></i>
+    </div>
+
+    <div class="category-scroll" id="tour-categories">
+        <div class="chip active" onclick="filterCategory('All', this)">ሁሉም</div>
+        <div class="chip" onclick="filterCategory('ምስጋና', this)">ምስጋና</div>
+        <div class="chip" onclick="filterCategory('ንስሐ', this)">ንስሐ</div>
+        <div class="chip" onclick="filterCategory('ተስፋ', this)">ተስፋ</div>
+        <div class="chip" onclick="filterCategory('ሰንበት', this)">ሰንበት</div>
+        <div class="chip" onclick="filterCategory('Fav', this)"><i class="fas fa-heart"></i> የተመረጡ</div>
+    </div>
+
+    <div class="library-stats">
+        <span id="total-count">መዝሙሮች በማደስ ላይ...</span>
+        <span id="storage-status"><i class="fas fa-sync fa-spin"></i></span>
+    </div>
+
+    <div class="mezmur-list" id="mezmur-container">
+        <!-- Skeleton Loaders -->
+        <div class="mezmur-card skeleton" style="height:90px; border:none; box-shadow:none;"></div>
+        <div class="mezmur-card skeleton" style="height:90px; border:none; box-shadow:none;"></div>
+        <div class="mezmur-card skeleton" style="height:90px; border:none; box-shadow:none;"></div>
+    </div>
+    
+    <div id="empty-state" style="display:none; text-align:center; padding-top:60px; opacity:0.6;">
+        <i class="fas fa-music" style="font-size:50px; margin-bottom:15px; color:var(--primary); filter: drop-shadow(0 10px 20px var(--primary-glow));"></i>
+        <p style="font-weight:700; font-size:16px;">ምንም መዝሙር አልተገኘም</p>
+    </div>
+
+    <!-- Firebase & Core Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="hymnal.js"></script>
+    <script src="nav.js"></script>
+   
+    <script>
+        // ==========================================
+        // 1. FIREBASE INITIALIZATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBERVjtc0sX_douQdDRL8amgLkbf9Rnvqs",
+            authDomain: "ea-youth-union-d22b1.firebaseapp.com",
+            databaseURL: "https://ea-youth-union-d22b1-default-rtdb.firebaseio.com",
+            projectId: "ea-youth-union-d22b1",
+            storageBucket: "ea-youth-union-d22b1.firebasestorage.app",
+            messagingSenderId: "712139060952",
+            appId: "1:712139060952:web:56553176494e3f4e8689ad"
+        };
+        
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // ==========================================
+        // 2. GLOBAL STATE
+        // ==========================================
+        let allMezmurs = []; 
+        let filteredMezmurs = []; 
+        let favorites = JSON.parse(localStorage.getItem('ea_favorites')) || []; 
+        let currentFilter = 'All'; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            executeLocalSabbathAudit(); // Local offline check
+            initDataEngine();
+            updateNetworkStatus();
+            
+            if(window.AppNavigation) AppNavigation.init();
+
+            // Init forced onboarding tour
+            setTimeout(() => OnboardingTour.init(), 1000);
+        });
+
+        // ==========================================
+        // 3. NETWORK SYNCHRONIZATION ARCHITECTURE
+        // ==========================================
+        function updateNetworkStatus() {
+            const dot = document.getElementById('network-dot');
+            const status = document.getElementById('storage-status');
+            
+            if (navigator.onLine) {
+                if (dot) dot.classList.remove('offline');
+                if (allMezmurs.length > 0) status.innerHTML = '<i class="fas fa-check-circle" style="color:#4cd137"></i> 🤝';
+                fetchFromFirebase(); // Sync updates
+            } else {
+                if (dot) dot.classList.add('offline');
+                status.innerHTML = '<i class="fas fa-cloud-download-alt"></i> offline';
+                executeLocalSabbathAudit(); // Force audit offline
+            }
+        }
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+
+        // ==========================================
+        // 4. ROBUST IMAGE CACHING ENGINE
+        // ==========================================
+        async function getCachedImage(url) {
+            if (!url) return 'logo.png';
+            if (!window.caches) return url; 
+            
+            try {
+                const cache = await caches.open('ea-images-cache-v1');
+                let response = await cache.match(url);
+                
+                if (!response) {
+                    if (navigator.onLine) {
+                        response = await fetch(url, { mode: 'cors' });
+                        if (response && response.status === 200) {
+                            cache.put(url, response.clone());
+                        } else {
+                            return url;
+                        }
+                    } else {
+                        return url; // Offline fallback
+                    }
+                }
+                const blob = await response.blob();
+                return URL.createObjectURL(blob);
+            } catch (e) {
+                return url; 
+            }
+        }
+
+        // ==========================================
+        // 5. DATA FETCHING & OFFLINE CACHE
+        // ==========================================
+        function initDataEngine() {
+            const localData = localStorage.getItem('ea_mezmurs_cache');
+            if(localData) {
+                allMezmurs = JSON.parse(localData);
+                renderMezmurs(allMezmurs);
+                document.getElementById('total-count').innerText = `${allMezmurs.length} መዝሙሮች`;
+                
+                if(!navigator.onLine) {
+                    document.getElementById('storage-status').innerHTML = '<i class="fas fa-cloud-download-alt"></i> ';
+                }
+            }
+
+            if(navigator.onLine) fetchFromFirebase();
+        }
+
+        function fetchFromFirebase() {
+            document.getElementById('storage-status').innerHTML = '<i class="fas fa-sync fa-spin"></i> ማመሳሰል...';
+            
+            db.ref('Mezmurs').on('value', snap => {
+                const data = snap.val();
+                if(data) {
+                    const arr = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+                    const sortedArray = arr.sort((a, b) => (b.index || 0) - (a.index || 0));
+                    sortedArray.forEach((m, i) => m.seqNumber = i + 1);
+                    
+                    allMezmurs = sortedArray;
+                    localStorage.setItem('ea_mezmurs_cache', JSON.stringify(allMezmurs));
+                    
+                    if(currentFilter === 'All') renderMezmurs(allMezmurs);
+                    else {
+                        const activeChip = document.querySelector('.chip.active');
+                        filterCategory(currentFilter, activeChip);
+                    }
+                    
+                    document.getElementById('total-count').innerText = `${allMezmurs.length} መዝሙሮች`;
+                    document.getElementById('storage-status').innerHTML = '<i class="fas fa-check-circle" style="color:#4cd137"></i> 🤝';
+                    
+                    // Pre-cache images in background
+                    if (window.caches && navigator.onLine) {
+                        allMezmurs.forEach(m => { if(m.image) getCachedImage(m.image); });
+                    }
+                }
+            }, error => console.error("Firebase fetch error:", error));
+
+            // Sync System Config for Sabbath Mode
+            db.ref('SystemConfig').on('value', snap => {
+                const conf = snap.val() || {};
+                localStorage.setItem('ea_system_config', JSON.stringify(conf));
+                executeLocalSabbathAudit();
+            });
+        }
+
+        // ==========================================
+        // 6. DOM RENDERING (Async for Cached Images)
+        // ==========================================
+        async function renderMezmurs(list) {
+            const container = document.getElementById('mezmur-container');
+            filteredMezmurs = list;
+            
+            if(list.length === 0) {
+                container.innerHTML = '';
+                document.getElementById('empty-state').style.display = 'block';
+                return;
+            }
+            
+            document.getElementById('empty-state').style.display = 'none';
+            
+            let htmlContent = '';
+            for (let m of list) {
+                const isFav = favorites.includes(m.id);
+                const displayNumber = m.seqNumber || m.index || '';
+                const imgSrc = m.image ? await getCachedImage(m.image) : 'logo.png';
+                
+                htmlContent += `
+                <div class="mezmur-card tour-card-target" onclick="playSong('${m.id}')">
+                    <div class="card-index">#${displayNumber}</div>
+                    <div class="card-img-box">
+                        <img src="${imgSrc}" class="card-img" onerror="this.src='logo.png'">
+                        <div class="playing-indicator" id="play-anim-${m.id}">
+                            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <h3 class="card-title">${m.title}</h3>
+                        <p class="card-singer"><i class="fas fa-microphone-lines"></i> ${m.singer}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-icon btn-fav ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${m.id}')">
+                            <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+                        </button>
+                        <button class="btn-icon btn-play"><i class="fas fa-play" style="margin-left:3px;"></i></button>
+                    </div>
+                </div>`;
+            }
+            container.innerHTML = htmlContent;
+        }
+
+        // ==========================================
+        // 7. USER INTERACTIONS
+        // ==========================================
+        function playSong(id) {
+            localStorage.setItem('ea_player_queue', JSON.stringify(filteredMezmurs));
+            localStorage.setItem('ea_current_song_id', id);
+            
+            document.querySelectorAll('.playing-indicator').forEach(el => el.style.display = 'none');
+            const ind = document.getElementById(`play-anim-${id}`);
+            if(ind) ind.style.display = 'flex';
+            
+            document.body.classList.add('page-exit');
+            setTimeout(() => window.location.href = 'player.html', 300);
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('search-input').value.toLowerCase().trim();
+            if(!q) { renderMezmurs(allMezmurs); return; }
+            
+            const res = allMezmurs.filter(m => 
+                m.title.toLowerCase().includes(q) || 
+                m.singer.toLowerCase().includes(q) || 
+                (m.seqNumber && m.seqNumber.toString().includes(q)) || 
+                (m.index && m.index.toString() === q) 
+            );
+            renderMezmurs(res);
+        }
+
+        function filterCategory(cat, el) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            if(el) el.classList.add('active');
+            currentFilter = cat;
+            
+            if(cat === 'All') renderMezmurs(allMezmurs);
+            else if(cat === 'Fav') renderMezmurs(allMezmurs.filter(m => favorites.includes(m.id)));
+            else renderMezmurs(allMezmurs.filter(m => m.category === cat));
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleFav(e, id) {
+            e.stopPropagation(); 
+            const idx = favorites.indexOf(id);
+            if(idx > -1) {
+                favorites.splice(idx, 1);
+                showToast("ከምርጫዎ ተወግዷል");
+            } else {
+                favorites.push(id);
+                showToast("ወደ ምርጫዎ ታክሏል ❤️");
+            }
+            localStorage.setItem('ea_favorites', JSON.stringify(favorites));
+            renderMezmurs(filteredMezmurs); 
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.getElementById('theme-icon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('ea_theme', isDark ? 'dark' : 'light');
+            if(!document.body.classList.contains('sabbath-mode')) {
+                document.getElementById('theme-meta').setAttribute('content', isDark ? '#161618' : '#ffd700');
+            }
+        }
+
+        function applyTheme() {
+            const theme = localStorage.getItem('ea_theme');
+            if(theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+                document.getElementById('theme-meta').setAttribute('content', '#161618');
+            }
+        }
+
+        function showToast(txt) {
+            const t = document.getElementById('toast');
+            t.innerText = txt;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // ==========================================
+        // 8. LOCAL SABBATH TIME ENGINE (OFFLINE REALTIME SYNC)
+        // ==========================================
+        function executeLocalSabbathAudit() {
+            const now = new Date();
+            const day = now.getDay(); 
+            const hour = now.getHours();
+            
+            // አውቶማቲክ ሰንበት ሞድ፡ ከዓርብ ምሽት 12፡00 (18:00) እስከ ቅዳሜ ምሽት 12፡00 (18:00)
+            const isSabbathWindow = (day === 5 && hour >= 18) || (day === 6 && hour < 18);
+            
+            const systemCachedConfig = JSON.parse(localStorage.getItem('ea_system_config') || '{}');
+            const isAutoSabbathActive = systemCachedConfig.autoSabbath === true || systemCachedConfig.autoSabbath === "true";
+            const isForceSabbathActive = systemCachedConfig.forceSabbath === true || systemCachedConfig.forceSabbath === "true";
+
+            if ((isAutoSabbathActive && isSabbathWindow) || isForceSabbathActive || isSabbathWindow) {
+                if (!document.body.classList.contains('sabbath-mode')) {
+                    document.body.classList.add('sabbath-mode');
+                    document.getElementById('theme-meta').setAttribute('content', '#00f3ff');
+                    const subBrand = document.getElementById('sub-brand');
+                    if(subBrand) subBrand.innerText = "መልካም ሰንበት 🕊️";
+
+                    const currentWeekStr = now.getFullYear() + '-' + getWeekNumber(now);
+                    if (localStorage.getItem('ea_sabbath_notified_week') !== currentWeekStr) {
+                        showToast("መልካም ሰንበት! 🕊️");
+                        localStorage.setItem('ea_sabbath_notified_week', currentWeekStr);
+                    }
+                }
+            } else {
+                if (document.body.classList.contains('sabbath-mode')) {
+                    document.body.classList.remove('sabbath-mode');
+                    const isDark = document.body.classList.contains('dark-mode');
+                    document.getElementById('theme-meta').setAttribute('content', isDark ? '#161618' : '#ffd700');
+                    const subBrand = document.getElementById('sub-brand');
+                    if(subBrand) subBrand.innerText = "EA YOUTH UNION AUDIO LIBRARY";
+                    localStorage.removeItem('ea_sabbath_notified_week');
+                }
+            }
+        }
+
+        function getWeekNumber(d) {
+            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+            return Math.ceil(( ( (d - yearStart) / 86400000) + 1)/7);
+        }
+
+        // ==========================================
+        // 9. 3D INTERACTIVE ONBOARDING TOUR (ENFORCED VIEW)
+        // ==========================================
+        const OnboardingTour = {
+            currentStep: 0,
+            steps: [
+                { 
+                    id: 'tour-header', 
+                    icon: 'fa-moon', 
+                    title: 'የገጽታ ማስተካከያ', 
+                    desc: 'አዲሱን የ 3D የመዝሙር አፕሊኬሽን ገጽታ (Dark / Light Mode) ከዚህ ላይ መቀየር ይችላሉ።' 
+                },
+                { 
+                    id: 'tour-search', 
+                    icon: 'fa-search', 
+                    title: 'ፈጣን መፈለጊያ', 
+                    desc: 'የሚፈልጉትን መዝሙር በርዕስ፣ በዘማሪ ስም ወይም በቁጥር ይፈልጉ። ኦፍላይን ቢሆኑም ይሰራል!' 
+                },
+                { 
+                    id: 'tour-categories', 
+                    icon: 'fa-filter', 
+                    title: 'የመዝሙር ምድቦች', 
+                    desc: 'መዝሙሮችን በቀላሉ በምስጋና፣ ንስሐ፣ ሰንበት እና ሌሎችም ማጣራት ይችላሉ።' 
+                },
+                { 
+                    id: null, // Targeting the first item directly below
+                    icon: 'fa-play-circle', 
+                    title: 'መዝሙር ማጫወት', 
+                    desc: 'መዝሙሩን ለማዳመጥ ካርዱን ይጫኑ። የልብ ምልክቷን በመንካት ወደ ምርጫዎ ማስገባት ይችላሉ። ይህን ገለፃ ሲጨርሱ አጠቃቀሙን መጀመር ይችላሉ።' 
+                }
+            ],
+            
+            init() {
+                if (!localStorage.getItem('ea_mezmur_tour_v3')) {
+                    document.body.style.overflow = 'hidden'; // Lock screen
+                    setTimeout(() => this.start(), 500); 
+                }
+            },
+            
+            start() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const layer = document.getElementById('ea-tour-layer');
+                layer.style.display = 'block';
+                setTimeout(() => layer.style.opacity = '1', 10);
+                this.showStep();
+            },
+            
+            showStep() {
+                document.querySelectorAll('.tour-highlighted').forEach(el => el.classList.remove('tour-highlighted'));
+                
+                if (this.currentStep >= this.steps.length) {
+                    this.end(); return;
+                }
+                
+                const step = this.steps[this.currentStep];
+                let targetEl = null;
+
+                if(step.id) {
+                    targetEl = document.getElementById(step.id);
+                } else if (this.currentStep === this.steps.length - 1) {
+                    targetEl = document.querySelector('.tour-card-target') || document.querySelector('.mezmur-card');
+                }
+                
+                if (targetEl) {
+                    // መረጃው እንዳይሸፈን ካርዱን ወደ መሀል ስክሪን ስክሮል ያደርገዋል
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetEl.classList.add('tour-highlighted');
+                }
+
+                document.getElementById('tour-icon').className = `fas ${step.icon}`;
+                document.getElementById('tour-title').innerText = step.title;
+                document.getElementById('tour-desc').innerText = step.desc;
+                
+                const btn = document.getElementById('tour-next-btn');
+                if (this.currentStep === this.steps.length - 1) {
+                    btn.innerHTML = `ማዳመጥ ጀምር <i class="fas fa-check"></i>`;
+                } else {
+                    btn.innerHTML = `ቀጣይ <i class="fas fa-arrow-right"></i>`;
+                }
+                
+                const card = document.getElementById('ea-tour-card');
+                card.classList.add('active');
+            },
+            
+            next() {
+                this.currentStep++;
+                this.showStep();
+            },
+            
+            end() {
+                document.querySelectorAll('.tour-highlighted').forEach(el => el.classList.remove('tour-highlighted'));
+                document.getElementById('ea-tour-layer').style.opacity = '0';
+                document.getElementById('ea-tour-card').classList.remove('active');
+                document.body.style.overflow = 'auto'; // Unlock screen
+                
+                setTimeout(() => {
+                    document.getElementById('ea-tour-layer').style.display = 'none';
+                }, 400);
+                
+                localStorage.setItem('ea_mezmur_tour_v3', 'completed');
+            }
+        };
+    </script>
+    <script src="cordova.js"></script>
+    <script src="security.js"></script>
+    <script type="module" src="firebase.js"></script>
+    <script src="permissions.js"></script>
+    <script src="audio-engine.js"></script>
+    <script src="offline.js"></script>
+    
+    <script src="ea-keyboard.js"></script>    
+    <script src="ea.js"></script>
+    <script src="maintenance.js"></script>  
+    <script src="font.js"></script>
+    <script src="ea_maintenance.js"></script>
+</body>
+</html>

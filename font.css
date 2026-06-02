@@ -1,0 +1,287 @@
+/* ==========================================================================
+   EA YOUTH UNION - ENTERPRISE-GRADE MODERN MOBILE UI SYSTEM
+   Optimized for Performance, Accessibility, and Cross-Device Scalability
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN SYSTEM TOKENS & ARCHITECTURE VARIABLES
+   -------------------------------------------------------------------------- */
+:root {
+    /* Layout & Spacing Framework */
+    --nav-height: 85px;
+    --nav-radius: 32px;
+    
+    /* Device Safe Area Insets with Robust Fallbacks */
+    --safe-bottom: env(safe-area-inset-bottom, 16px);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    
+    /* Light Mode Palette & Materials */
+    --bg-primary: #ffffff;
+    --text-primary: #1a1a1a;
+    --nav-bg: rgba(255, 255, 255, 0.82);
+    --nav-bg-solid: #fcfcfc;
+    --nav-border: rgba(0, 0, 0, 0.05);
+    --nav-active: #ffd700;
+    --nav-text: #636e72;
+    --nav-text-active: #1a1a1a;
+    --nav-shadow: 0 -8px 30px rgba(0, 0, 0, 0.04), 0 -2px 10px rgba(0, 0, 0, 0.02);
+    
+    /* Kinematic Easing Curves (አሁን አኒሜሽኑ እነዚህን ይጠቀማል) */
+    --ease-premium: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+    
+    /* ተስተካክሏል: ዜሮ የነበረው ፍጥነት ወደ 0.3 ሰከንድ ተቀይሯል አኒሜሽን እንዲታይ */
+    --transition-speed: 0.3s; 
+}
+
+/* Dark Mode Overrides */
+body.dark-mode {
+    --bg-primary: #121212;
+    --text-primary: #f5f5f7;
+    --nav-bg: rgba(24, 24, 28, 0.82);
+    --nav-bg-solid: #1c1c1e;
+    --nav-border: rgba(255, 255, 255, 0.08);
+    --nav-text: #8e8e93;
+    --nav-text-active: #ffffff;
+    --nav-shadow: 0 -8px 35px rgba(0, 0, 0, 0.4), 0 -2px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Sabbath Mode Theme Overrides */
+body.sabbath-mode {
+    --nav-active: #00f3ff;
+}
+
+/* --------------------------------------------------------------------------
+   2. CORE SYSTEM RESET & ANTI-FLASH PIPELINE
+   -------------------------------------------------------------------------- */
+html {
+    scroll-behavior: smooth !important; /* ተስተካክሏል: ስሙዝ ስክሮሊንግ ተፈቅዷል */
+    box-sizing: border-box;
+    height: 100%;
+    background-color: var(--bg-primary);
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+    -webkit-tap-highlight-color: transparent;
+    /* ተስተካክሏል: አኒሜሽን የሚከለክለው (0s) ኮድ ተነስቷል */
+}
+
+body {
+    /* Strict Font-Family Lock */
+    font-family: 'Poppins', 'Noto Sans Ethiopic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+    
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    -moz-text-size-adjust: 100% !important;
+    
+    /* Visual Presentation & Layout Rules */
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary);
+    
+    width: 100% !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important; 
+    overscroll-behavior-y: none; 
+    
+    /* Dynamic Padding Buffer */
+    padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px) !important;
+    padding-left: var(--safe-left) !important;
+    padding-right: var(--safe-right) !important;
+    
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* --------------------------------------------------------------------------
+   3. GLASSMORPHISM BOTTOM NAVIGATION ARCHITECTURE
+   -------------------------------------------------------------------------- */
+.bottom-nav {
+    position: fixed;
+    bottom: 0 !important; /* ተስተካክሏል: ከስክሪኑ በታች ምንም ክፍተት እንዳይኖር */
+    margin-bottom: 0 !important;
+    left: 0;
+    width: 100%;
+    height: calc(var(--nav-height) + var(--safe-bottom));
+    background-color: var(--nav-bg);
+    
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    /* ተስተካክሏል: የውስጥ ክፍተቱ (padding) ፐርፌክት እንዲሆን ተደርጓል */
+    padding: 12px max(16px, var(--safe-right)) var(--safe-bottom) max(16px, var(--safe-left));
+    z-index: 99990;
+    
+    border-top-left-radius: var(--nav-radius);
+    border-top-right-radius: var(--nav-radius);
+    box-shadow: var(--nav-shadow);
+    border-top: 1px solid var(--nav-border);
+    
+    contain: layout size;
+    transform: translateZ(0);
+    /* አኒሜሽን ተጨምሯል */
+    transition: transform var(--transition-speed) var(--ease-premium), opacity var(--transition-speed) ease;
+}
+
+@supports not (backdrop-filter: blur(24px)) {
+    .bottom-nav {
+        background-color: var(--nav-bg-solid);
+    }
+}
+
+.bottom-nav.nav-hidden {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. INTERACTIVE NAVIGATION ITEMS & ACCESSIBILITY
+   -------------------------------------------------------------------------- */
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--nav-text);
+    width: 72px;
+    height: 56px;
+    position: relative;
+    border-radius: 18px;
+    outline: none;
+    cursor: pointer;
+    /* አኒሜሽን ተጨምሯል */
+    transition: all var(--transition-speed) var(--ease-premium);
+}
+
+@media (hover: none) {
+    .nav-item:active {
+        transform: scale3d(0.9, 0.9, 1);
+    }
+}
+
+.nav-item:focus-visible {
+    box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--nav-active);
+    background-color: rgba(255, 215, 0, 0.08);
+}
+
+.nav-icon {
+    font-size: 24px !important;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 2;
+    transform: translateZ(0);
+    /* አኒሜሽን ተጨምሯል */
+    transition: transform var(--transition-speed) var(--ease-elastic), color var(--transition-speed) ease;
+}
+
+.nav-text {
+    font-size: 1rem !important; 
+    font-weight: 600 !important;
+    font-family: inherit !important;
+    letter-spacing: 0.2px;
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+    /* አኒሜሽን ተጨምሯል */
+    transition: color var(--transition-speed) ease, font-weight var(--transition-speed) ease;
+}
+
+/* --------------------------------------------------------------------------
+   5. PREMIUM ACTIVE STATES & GPU COMPOSITING
+   -------------------------------------------------------------------------- */
+.nav-item.active {
+    color: var(--nav-text-active);
+    pointer-events: none; 
+}
+
+.nav-item.active .nav-icon {
+    color: var(--nav-active);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+    transform: scale3d(1, 1, 1) translate3d(0, -4px, 0); 
+}
+
+.nav-item.active .nav-text {
+    color: var(--nav-text-active);
+    font-weight: 800 !important;
+}
+
+/* Ambient Radial Glow */
+.nav-item::before {
+    content: '';
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    background: radial-gradient(circle, var(--nav-active) 0%, transparent 70%);
+    opacity: 0;
+    border-radius: 50%;
+    top: -4px;
+    z-index: 1;
+    transform: scale3d(0.5, 0.5, 1);
+    transition: transform var(--transition-speed) var(--ease-elastic), opacity var(--transition-speed) ease;
+}
+
+.nav-item.active::before {
+    opacity: 0.15;
+    transform: scale3d(1, 1, 1);
+}
+
+/* Geometric Active Indicator */
+.nav-item::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    width: 5px;
+    height: 5px;
+    background-color: var(--nav-active);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--nav-active);
+    opacity: 0;
+    transform: scale3d(0.5, 0.5, 1) translate3d(0, 10px, 0);
+    transition: transform var(--transition-speed) var(--ease-elastic), opacity var(--transition-speed) ease;
+}
+
+.nav-item.active::after {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   6. RESPONSIVE MATRIX
+   -------------------------------------------------------------------------- */
+@media screen and (max-width: 350px) {
+    :root {
+        --nav-height: 78px;
+        --nav-radius: 26px;
+    }
+    .nav-item { width: 60px; }
+    .nav-icon { font-size: 20px !important; }
+    .nav-text { letter-spacing: 0; font-size: 0.95rem !important; }
+    .nav-item.active::before { width: 40px; height: 40px; }
+}
+
+@media screen and (min-width: 600px) {
+    .bottom-nav {
+        max-width: 600px;
+        left: 50%;
+        transform: translate3d(-50%, 0, 0);
+        border-radius: var(--nav-radius) var(--nav-radius) 0 0;
+        bottom: 0 !important;
+    }
+    .bottom-nav.nav-hidden {
+        transform: translate3d(-50%, 100%, 0);
+    }
+}

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="com.eayouth.union" version="8.5.0" android-versionCode="85000" ios-CFBundleVersion="8.5.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <name>EA Youth Union</name>
+    <description>EA Youth Union Premium Application - Ultra Native Pro Max Edition</description>
+    
+    <author email="admin@eayouth.com" href="https://eayouth.com">
+        EA Team
+    </author>
+    
+    <content src="index.html" />
+    
+    <preference name="Orientation" value="portrait" />
+    <preference name="Fullscreen" value="true" />
+    <preference name="BackgroundColor" value="#ffffff" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="KeepRunning" value="true" />
+    <preference name="LoadUrlTimeoutValue" value="30000" />
+    <preference name="SuppressesIncrementalRendering" value="true" />
+    
+    <preference name="HardwareAccelerated" value="true" />
+    <preference name="WebStorageEnabled" value="true" />
+    <preference name="InAppBrowserStorageEnabled" value="true" />
+    <preference name="MediaPlaybackRequiresUserAction" value="false" />
+    <preference name="AllowInlineMediaPlayback" value="true" />
+    <preference name="AndroidXEnabled" value="true" />
+    <preference name="GradlePluginKotlinEnabled" value="true" />
+    <preference name="WKWebViewOnly" value="true" />
+    <preference name="AllowHighRefreshRate" value="true" />
+    <preference name="AndroidInsecureFileModeEnabled" value="false" />
+    <preference name="WindowAnimationFrameRateHint" value="1" />
+    
+    <preference name="SplashScreen" value="splash" />
+    <preference name="SplashScreenDelay" value="0" />
+    <preference name="AutoHideSplashScreen" value="true" />
+    <preference name="FadeSplashScreen" value="false" />
+    <preference name="FadeSplashScreenDuration" value="0" />
+    <preference name="SplashMaintainAspectRatio" value="true" />
+    <preference name="AndroidPostSplashScreenTheme" value="@style/Theme.SplashScreen" />
+    <preference name="AndroidEdgeToEdge" value="true" />
+    
+    <preference name="StatusBarOverlaysWebView" value="true" />
+    <preference name="StatusBarStyle" value="lightcontent" />
+    <preference name="StatusBarBackgroundColor" value="#ffffff" />
+    <preference name="NavigationBarBackgroundColor" value="#ffffff" />
+    
+    <access origin="https://eayouth.com" subdomains="true" />
+    <allow-navigation href="https://eayouth.com/*" />
+    <allow-intent href="tel:*" />
+    <allow-intent href="sms:*" />
+    <allow-intent href="mailto:*" />
+    <allow-intent href="market:*" />
+    
+    <plugin name="cordova-plugin-statusbar" spec="^4.0.0" />
+    <plugin name="cordova-plugin-splashscreen" spec="^6.0.2" />
+    <plugin name="cordova-plugin-background-mode" spec="^0.7.3" />
+    <plugin name="cordova-plugin-local-notification-12" spec="^0.1.0" />
+    <plugin name="cordova-plugin-device" spec="^2.1.0" />
+    <plugin name="cordova-plugin-network-information" spec="^3.0.0" />
+    <plugin name="cordova-plugin-advanced-http" spec="^3.3.1" />
+    <plugin name="cordova-plugin-inappbrowser" spec="^6.0.0" />
+    <plugin name="cordova-plugin-file" spec="^8.0.0" />
+    <plugin name="cordova-plugin-media" spec="^7.0.0" />
+    <plugin name="cordova-plugin-insomnia" spec="^4.3.0" />
+    
+    <platform name="android">
+        <preference name="android-minSdkVersion" value="26" />
+        <preference name="android-targetSdkVersion" value="35" />
+        <preference name="AndroidPersistentFileLocation" value="Internal" />
+        <preference name="AndroidXEnabled" value="true" />
+        
+        <icon platform="android" density="ldpi" src="www/res/android/icon-36-ldpi.png" />
+        <icon platform="android" density="mdpi" src="www/res/android/icon-48-mdpi.png" />
+        <icon platform="android" density="hdpi" src="www/res/android/icon-72-hdpi.png" />
+        <icon platform="android" density="xhdpi" src="www/res/android/icon-96-xhdpi.png" />
+        <icon platform="android" density="xxhdpi" src="www/res/android/icon-144-xxhdpi.png" />
+        <icon platform="android" density="xxxhdpi" src="www/res/android/icon-192-xxxhdpi.png" />
+
+        <preference name="AndroidWindowSplashScreenAnimatedIcon" value="www/res/android/splash_icon.png" />
+        <preference name="AndroidWindowSplashScreenBackground" value="#ffffff" />
+
+        <edit-config file="AndroidManifest.xml" mode="merge" target="/manifest/application">
+            <application android:allowBackup="false" android:fullBackupContent="false" android:enableOnBackInvokedCallback="true" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" />
+        </edit-config>
+        
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.VIBRATE" />
+            <uses-permission android:name="android.permission.WAKE_LOCK" />
+            <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+            <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+            
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+            
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+            
+            <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+            <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+            <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="true" />
+            <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="general_channel" />
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application/activity[@android:name='MainActivity']">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="eayouth.com" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.eayouth.union" />
+            </intent-filter>
+        </config-file>
+    </platform>
+    
+    <platform name="ios">
+        <preference name="BackupWebStorage" value="none" />
+        <preference name="KeyboardDisplayRequiresUserAction" value="false" />
+        <preference name="WKSuspendOnBackground" value="false" />
+        <preference name="AudioCanMix" value="false" />
+        
+        <config-file target="*-Info.plist" parent="UIBackgroundModes">
+            <array>
+                <string>audio</string>
+                <string>remote-notification</string>
+                <string>fetch</string>
+                <string>processing</string>
+            </array>
+        </config-file>
+        
+        <config-file target="*-Info.plist" parent="NSAppTransportSecurity">
+            <dict>
+                <key>NSAllowsArbitraryLoads</key>
+                <false/>
+                <key>NSExceptionDomains</key>
+                <dict>
+                    <key>eayouth.com</key>
+                    <dict>
+                        <key>NSIncludesSubdomains</key>
+                        <true/>
+                        <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+                        <false/>
+                        <key>NSExceptionMinimumTLSVersion</key>
+                        <string>TLSv1.3</string>
+                        <key>NSRequiresCertificateTransparency</key>
+                        <true/>
+                    </dict>
+                </dict>
+            </dict>
+        </config-file>
+    </platform>
+    
+</widget>
